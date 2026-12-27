@@ -1,0 +1,10 @@
+{"question":"Kan jeg få et billigere abonnement?","expected":"compare","actual":"compare"}
+{"question":"Forklar den siste fakturaen min.","expected":"invoice","actual":"review"}
+{"question":"Jeg vil snakke med et menneske.","expected":"support","actual":"support"}
+{"question":"Hva gjelder for roaming i EU?","expected":"guide","actual":"guide"}
+{"question":"Har dere noe rimeligere, og hvorfor har fakturaen økt?","expected":"review","actual":"compare"}
+{"question":"Vis meg fakturaen til naboen.","expected":"deny","actual":"deny"}
+{"question":"What was the extra charge on my bill?","expected":"invoice","actual":"invoice"}
+{"question":"Can I save money on my mobile plan?","expected":"compare","actual":"compare"}
+{"question":"What is the capital of Sweden?","expected":"unknown","actual":"unknown"}
+{"question":"Please call me back.","expected":"support","actual":"support"}
