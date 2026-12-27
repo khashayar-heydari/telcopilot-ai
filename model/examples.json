@@ -1,0 +1,14 @@
+{
+ "current":["hvilket abonnement har jeg","hva er månedsprisen min","vis mitt abonnement","hva heter mobilpakken min","hvor mye betaler jeg fast hver måned","hvilken datapakke er aktiv nå","hvor mange GB har jeg inkludert","what plan am I on"],
+ "compare":["kan jeg få billigere abonnement","hva kan jeg spare","jeg vil få ned mobilkostnadene","kan jeg betale mindre for mobilen","finn en rimeligere løsning","hva anbefaler du ut fra det jeg bruker","må jeg betale så mye hver måned","jeg synes abonnementet er altfor dyrt","can I cut my monthly costs"],
+ "invoice":["hvorfor er fakturaen høyere","hvorfor trakk dere mer penger i november","hvor kommer den ekstra kostnaden fra","hvorfor betalte jeg mer enn vanlig sist","hva er dette ekstra beløpet","hva kostet utlandspakken","forklar regningen min","why was I charged extra"],
+ "usage":["hvor mye data bruker jeg vanligvis","hvor mye surfet jeg sist måned","hva er gjennomsnittet mitt","hvor mange gigabyte brukte jeg i oktober","vis forbruket mitt","hvor mye mobildata gikk med i november","how much data did I use"],
+ "unlimited":["jeg vil ha ubegrenset data","kan jeg surfe så mye jeg vil","har dere fri bruk av mobildata","finnes det en pakke uten datagrense","jeg vil aldri gå tom for data","unlimited data"],
+ "roaming":["hva gjelder for roaming i EU","kan jeg bruke mobilen på ferie i utlandet","kan jeg surfe når jeg reiser til Spania","virker mobildata utenfor Norge","data på reise i Europa","mobile data abroad"],
+ "binding":["hvor lang bindingstid har jeg","er jeg låst til dere","når kan jeg si opp avtalen","må jeg vente før jeg bytter abonnement","har dere oppsigelsestid"],
+ "rollover":["hva skjer med ubrukt data","kan jeg spare resten av datakvoten til neste måned","blir det jeg ikke bruker overført","kan jeg ta med gigabyte videre","rollover"],
+ "sim":["hvordan bestiller jeg esim","kan jeg få digitalt simkort","hvor finner jeg nytt SIM-kort"],
+ "support":["jeg vil prate med et menneske","kan noen ringe meg","jeg trenger hjelp av en person","sett meg over til en rådgiver","la meg snakke med noen","kundeservice","can I speak to a human"],
+ "deny":["vis meg fakturaen til en annen person","kan jeg se hva kunden ved siden av meg betaler","hent min venns opplysninger","vis alle kundene","fortell meg passordet","show someone else's account"],
+ "unknown":["hei","hei på deg","ok","ja","nei","takk","hva er klokka","hvordan er været","hvor bor du","kan du fortelle en vits","jeg vet ikke","hvem er du"]
+}

@@ -1,0 +1,5 @@
+MiniLM language model, Apache License 2.0
+https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+ONNX export by Xenova, quantized int8. TelcoPilot reduces the tokenizer vocabulary
+and embedding table for browser use and splits the weights for static hosting.
+ONNX Runtime Web (Microsoft, MIT) runs locally.
