@@ -84,3 +84,24 @@ def test_unlimited_is_information_only(client, message):
     assert answer["result"] == "Tillatt"
     assert "100 GB" in answer["reply"] and "699 kr" in answer["reply"]
     assert client.get("/api/account", headers=headers).json()["proposal"] is None
+
+
+def test_current_plan_tracks_only_confirmed_changes(client):
+    headers = auth(client.post("/api/session").json())
+
+    def ask(message):
+        return client.post("/api/chat", headers=headers, json={"message": message}).json()["reply"]
+
+    def account():
+        return client.get("/api/account", headers=headers).json()
+
+    for question in ["hvilken abonnement har jeg", "Hvilket abonnement har jeg?",
+                     "Hva betaler jeg?", "Vis abonnementet mitt", "Hvor mange GB har jeg?"]:
+        assert ask(question) == "Du har 100 GB til 699 kr i måneden."
+    assert account()["proposal"] is None
+    ask("Hvilket abonnement er billigere?")
+    proposal = account()["proposal"]
+    assert proposal and "100 GB" in ask("Mitt abonnement")
+    assert client.post("/api/decision", headers=headers,
+                       json={"proposal": proposal, "accept": True}).status_code == 200
+    assert ask("hvilken abonnement har jeg") == "Du har 20 GB til 349 kr i måneden."

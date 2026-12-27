@@ -23,6 +23,15 @@ def local(message, context):
     return "guide" if context else "unknown"
 
 
+def asks_current_plan(message):
+    query = " ".join(message.lower().split())
+    if re.search(r"billig|rimelig|anbefal|spar|passer|faktura|regning|bytte|roaming|binding|kundeservice|cheaper|invoice|forbruk|igjen", query):
+        return False
+    return bool(re.search(
+        r"(?:(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)\s+(?:har jeg|mitt|min|min nå|jeg har|er aktiv)|(?:mitt|min|nåværende|gjeldende|aktivt|vis meg|hvilke[nt]?|hva slags|hva er|hva for)\s+(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)|hvor (?:mye data|mange gb) har jeg|hva betaler jeg|my (?:current )?(?:mobile )?plan|what plan (?:do i have|am i on)|^(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)[?.!]*$)", query
+    ))
+
+
 def choose(message):
     reason = screen(message)
     if reason:
@@ -30,6 +39,8 @@ def choose(message):
     context = lookup(message)
     if unlimited(message):
         return "guide", context, "lokal"
+    if asks_current_plan(message):
+        return "current", "", "lokal"
     key = os.getenv("OPENAI_API_KEY")
     if not key:
         return local(message, context), context, "lokal"

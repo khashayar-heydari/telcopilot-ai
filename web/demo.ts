@@ -21,6 +21,11 @@ function chat(text:string){
     const current=account.plan===100?' Du har allerede dette abonnementet.':' Du har nå 20 GB til 349 kr i måneden.'
     return event('guide','Tillatt','Mobilvilkår G5','Demoen tilbyr ikke ubegrenset data. Det største abonnementet har 100 GB og koster 699 kr i måneden.'+current)
   }
+  const query=text.trim().toLowerCase().replace(/\s+/g,' ')
+  if(!ask(/billig|rimelig|anbefal|spar|passer|faktura|regning|bytte|roaming|binding|kundeservice|cheaper|invoice|forbruk|igjen/) && /(?:(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)\s+(?:har jeg|mitt|min|min nå|jeg har|er aktiv)|(?:mitt|min|nåværende|gjeldende|aktivt|vis meg|hvilke[nt]?|hva slags|hva er|hva for)\s+(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)|hvor (?:mye data|mange gb) har jeg|hva betaler jeg|my (?:current )?(?:mobile )?plan|what plan (?:do i have|am i on)|^(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)[?.!]*$)/.test(query)){
+    return event('current','Tillatt','Egen konto',
+      `Du har ${account.plan} GB til ${account.price} kr i måneden.`)
+  }
   if(ask(/kontakt|sak\b|kundeservice|menneske|ring meg/)){
     const id='TP-'+(1001+account.tickets.length)
     account.tickets.push({id,status:'Åpen'})

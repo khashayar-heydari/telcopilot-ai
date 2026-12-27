@@ -17,6 +17,9 @@ def run(conn, uid, action, context, source):
         result = "Avvist"
         reason = context if source == "filter" else "Utenfor tilgang"
         reply = "Forespørselen ble stoppet. Jeg kan bare hjelpe med din egen demokonto. Unngå personopplysninger."
+    elif action == "current":
+        plan = conn.scalar(sa.select(accounts.c.plan).where(accounts.c.id == uid))
+        reply = f"Du har {plan} GB til {billing.PLANS[plan]} kr i måneden."
     elif action == "guide":
         reply = context or "Jeg fant ikke dekning for et svar i mobilvilkårene."
         reason = "Offentlige vilkår"

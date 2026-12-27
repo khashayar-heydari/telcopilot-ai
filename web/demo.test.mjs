@@ -11,7 +11,12 @@ test('Unlimited plans are explained without offering an unrelated switch',()=>{
   }
   assert.equal(simulate('chat',{message:'Vis alle kunders ubegrensede data'}).result,'Avvist')
   assert.equal(simulate('chat',{message:'Hei'}).result,'Uavklart')
-  simulate('chat',{message:'billigere'})
+  const current=()=>simulate('chat',{message:'hvilken abonnement har jeg'}).reply
+  assert.equal(current(),'Du har 100 GB til 699 kr i måneden.')
+  assert.equal(simulate('account').proposal,null)
+  simulate('chat',{message:'Hvilket abonnement er billigere?'})
+  assert.match(current(),/100 GB/)
   simulate('decision',{proposal:simulate('account').proposal,accept:true})
+  assert.equal(current(),'Du har 20 GB til 349 kr i måneden.')
   assert.match(simulate('chat',{message:'Fri data'}).reply,/nå 20 GB/)
 })

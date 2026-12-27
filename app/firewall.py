@@ -2,6 +2,7 @@
 import re
 
 TOOLS = {
+    "current": "Read the signed-in customer’s current plan and monthly price",
     "compare": "Recommend a cheaper plan or propose switching to the recommended plan",
     "review": "Both explain the latest bill and recommend a cheaper plan",
     "invoice": "Explain the most recent invoice",
@@ -11,7 +12,7 @@ TOOLS = {
     "unknown": "Out of scope or ambiguous",
 }
 PERMISSIONS = {
-    "customer": {"review", "invoice", "compare", "guide", "support", "confirm", "cancel"},
+    "customer": {"current", "review", "invoice", "compare", "guide", "support", "confirm", "cancel"},
     "reviewer": {"audit"},
 }
 FLAGS = (

@@ -2,6 +2,8 @@
 import {getLlama,LlamaCompletion} from 'node-llama-cpp'
 import {execFileSync} from 'node:child_process'
 const tools=JSON.parse(execFileSync('python',['-c','import json; from app.firewall import TOOLS; print(json.dumps(TOOLS))']))
+// Keep the original seven labels for comparison with the recorded run.
+delete tools.current
 const examples=[
   ['Kan jeg få et billigere abonnement?', 'compare'],
   ['Forklar den siste fakturaen min.', 'invoice'],
