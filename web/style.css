@@ -1,0 +1,37 @@
+@import "tailwindcss";
+body{background:#f4f7f8;color:#142942;font:15px/1.5 system-ui}
+.wrap{max-width:1100px;margin:auto;padding:0 4%}
+nav{background:white;border-bottom:1px solid #dfe6ea;padding:16px 0;margin-bottom:30px}
+header,button,form,.row{display:flex;align-items:center;gap:9px}
+header{font-weight:700;font-size:17px}
+nav header{font-size:21px;letter-spacing:-1px}
+.logo,form button,.mine,button[aria-pressed=true]{background:#12334a;color:white}
+.logo{border-radius:11px;padding:6px;color:#6de9ce}
+button{font-size:14px;font-weight:600;padding:9px 12px;border-radius:10px;cursor:pointer}
+button:hover{box-shadow:inset 0 0 0 2px #42bda8}
+button:disabled{opacity:.55;cursor:default}
+h1{font-size:30px;font-weight:730;letter-spacing:-1px}
+main{padding-bottom:36px!important}
+section{background:white;border-radius:19px;padding:22px;border:1px solid #dde6ea;box-shadow:0 3px 8px #19324805}
+.plan{background:linear-gradient(130deg,#10283e,#155365);color:white;border:0}
+.plan p,.plan small{color:#c1dedf}
+.usage{display:grid;grid-template-columns:30px auto 43px;gap:12px;align-items:center;margin:12px 0;font-size:13px}
+.usage div{background:#ffffff26;border-radius:10px;height:7px}
+.usage div div{background:#6de9ce}
+.row{justify-content:space-between;margin-top:12px;border-top:1px solid #e9eef1;padding-top:12px}
+small,p{color:#586c7a;font-size:13px}
+small{display:block;margin-top:8px;font-size:12px}
+.badge,.offer{background:#dcf6ef;color:#096152;border-radius:20px;font-size:13px;padding:6px 12px;font-weight:600}
+.Avvist,.Stoppet{background:#ffeded;color:#a52323}
+.Venter{background:#fff1ce;color:#955405}
+.thread{height:285px;overflow:auto;padding-right:6px;margin-top:15px;border-top:1px solid #eef2f5}
+.thread>div{padding:13px 16px;margin:15px 0;max-width:87%;width:fit-content;border-radius:16px 16px 16px 3px;overflow-wrap:anywhere}
+.agent{background:#eff4f7}
+.thread .mine{margin-left:auto;border-radius:16px 16px 3px 16px}
+.offer{padding:14px;border-radius:12px}
+.offer button:first-child{background:#086859;color:white}
+.chip{border-radius:30px;border:1px solid #cfdee5;font-size:12px;padding:6px 10px}
+form{border:1px solid #b9ccd4;padding:7px 7px 7px 14px;border-radius:14px}
+form:focus-within{outline:2px solid teal}
+input{flex:1;min-width:0;outline:none}
+@media(max-width:540px){section{padding:14px}button{font-size:12px;padding:8px}.thread{height:230px}nav{margin-bottom:15px}}
