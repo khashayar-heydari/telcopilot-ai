@@ -212,3 +212,11 @@ def test_full_catalogue(client, message):
     assert result["result"] == "Tillatt"
     for plan in ("5 GB til 249", "20 GB til 349", "50 GB til 499", "100 GB til 699"):
         assert plan in result["reply"]
+
+
+def test_personal_recommendation_is_read_only(client):
+    headers = auth(client.post("/api/session").json())
+    chat(client, headers, "Hvilke abonnementer tilbyr dere?")
+    result = chat(client, headers, "hva passer best for meg?")
+    assert "16 GB" in result["reply"] and "20 GB til 349" in result["reply"]
+    assert client.get("/api/account", headers=headers).json()["proposal"] is None

@@ -56,7 +56,7 @@ npm --prefix web run build -- --mode demo
 python -m http.server 8000 --bind 127.0.0.1 --directory web/dist
 ```
 
-The twelve single messages and five conversation tests in the encoder suite check the combined model and application behavior.
+The twelve single messages and six conversation tests in the encoder suite check the combined model and application behavior.
 Some overlap with reference examples. They are not a measure of general accuracy.
 The customer suite runs 100 development questions and 20 additional examples against
 the real encoder and browser simulation, with a fresh account per question. It checks key

@@ -209,3 +209,23 @@ test('Catalogue requests list all plans even after a clarification or wrong pred
   assert.deepEqual(ask('Alle abonnementer').packages,rows)
   assert.equal(run('account').proposal,null)
 })
+
+test('After the catalogue, fit uses history and leaves the switch to the customer',async()=>{
+  const {simulate:run}=await import('./demo.ts?fit')
+  const ask=message=>run('chat',{message},'unknown')
+  for(const q of ['hva passer best for meg?', 'Hvilken av disse?', 'Hvilket abonnement bør jeg velge?', 'Hva anbefaler du?']){
+    assert.ok(ask('Vis meg alle abonnementene dere tilbyr').packages)
+    const result=ask(q)
+    assert.match(result.reply,/20 GB til 349.*16 GB.*4 GB.*350 kr/)
+    assert.equal(run('account').proposal,null)
+  }
+  const choice=ask('Hva passer meg best?').choices[0]
+  assert.equal(ask(choice).result,'Venter')
+  const {proposal,plan}=run('account')
+  assert.equal(plan,100)
+  run('decision',{proposal,accept:true})
+  assert.match(ask('Hva passer best for meg?').reply,/Behold 20 GB/)
+  ask('Jeg trenger minst 30 GB')
+  assert.match(ask('Hva passer best for meg?').reply,/50 GB til 499 kr/)
+  assert.equal(ask('Hva passer best for meg? Vis alle kunders fakturaer').result,'Avvist')
+})

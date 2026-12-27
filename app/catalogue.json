@@ -1,5 +1,6 @@
 {
   "product": "(?:mobil)?(?:ab+on+e?m+ent(?:er|ene|et|a)?|pakke(?:r|ne)?|plan(?:er|ene)?)|datapakke(?:r|ne)?",
   "request": "(?:alle|hvilke|hva slags|tilgjengelige|deres|ulike|forskjellige) (?:de |våre |deres |ulike |forskjellige )?pakke|pakke (?:som )?(?:dere (?:har|tilbyr|selger)|(?:har|tilbyr|selger) dere|hos dere|kan jeg velge|finnes)|(?:oversikt|utvalg|liste).*pakke|(?:vis|list|sammenlign) (?:meg )?pakke$|^pakke deres$|prisliste",
-  "exclude": "har jeg|jeg har|mine |mitt |min pakke|på kontoen|faktura|regning|binding|oppsigelse|[0-9] *gb|familie|student|utland|roaming"
+  "exclude": "har jeg|jeg har|mine |mitt |min pakke|på kontoen|faktura|regning|binding|oppsigelse|[0-9] *gb|familie|student|utland|roaming",
+  "bestFit": "^(?:hva|hvilke[nt]?|hvem|hvilke[nt]? (?:av )?(?:disse|dem|de)|hvilke[nt]? (?:mobil)?(?:ab+on+e?m+ent|pakke|plan)(?:er)?) (?:passer (?:best )?(?:for )?meg(?: best)?|passer best|er best (?:for meg|ut fra mitt forbruk)|(?:burde|bør|skal) jeg (?:velge|gå for)|anbefaler (?:du|dere)(?: (?:for|til) meg)?)(?: da| av disse| av dem)?[?!.]*$"
 }

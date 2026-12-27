@@ -38,13 +38,16 @@ def run(conn, uid, action, context, source):
         current = conn.scalar(sa.select(accounts.c.plan).where(accounts.c.id == uid))
         choice = billing.recommend(current)
         reply = "Du har allerede det rimeligste abonnementet som dekker forbruket ditt."
+        if source == "Anbefaling":
+            withdraw(conn, uid)
         if choice:
             reply = (f"Du brukte opptil {choice['peak']} GB de siste tre månedene. "
                      f"Jeg anbefaler {choice['gb']} GB til {choice['price']} kr/mnd. "
                      f"Med samme forbruk sparer du {choice['annual']:,} kr i året.".replace(",", " "))
-            conn.execute(accounts.update().where(accounts.c.id == uid, accounts.c.plan == current)
-                         .values(proposal=uuid4().hex, target=choice["gb"], expires=int(time.time())+300))
-            result, reason = "Venter", "Krever godkjenning"
+            if source != "Anbefaling":
+                conn.execute(accounts.update().where(accounts.c.id == uid, accounts.c.plan == current)
+                             .values(proposal=uuid4().hex, target=choice["gb"], expires=int(time.time())+300))
+                result, reason = "Venter", "Krever godkjenning"
         if action == "review":
             reply = billing.explain() + " " + reply
     elif action == "support":

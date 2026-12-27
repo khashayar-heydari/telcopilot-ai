@@ -20,6 +20,7 @@ function event(action:string,result:string,reason:string,reply:string):Reply{
 }
 
 const product=new RegExp('(?:^| )('+catalogueRules.product+')(?= |$)','g')
+const bestFit=new RegExp(catalogueRules.bestFit)
 const catalogueRequest=new RegExp(catalogueRules.request)
 const catalogueExclusion=new RegExp(catalogueRules.exclude)
 function wantsCatalogue(q:string){
@@ -98,19 +99,29 @@ function chat(text:string,intent:string|null){
   }
   if(ask(/binding|bundet|låst til|bytt.*(?:faktura|regning)|(?:faktura|regning).*bytt/))
     return answer('Vilkår','Ingen bindingstid. Byttet gjelder bare fremtidige fakturaer. Tidligere fakturaer endres ikke. [G2]')
-  if(wantsCatalogue(q)){
+  const recommend=bestFit.test(q) || (previous==='Priser' && /^(?:hvilken|hvilket|hva er best|hvilken av dem|hvilken av disse)[?!.]*$/.test(q))
+  if(previous==='Anbefaling' && previousSize && /^(?:hvorfor|hvorfor den|hvorfor akkurat den|hvordan kom du frem til det)[?!.]*$/.test(q)){
+    const peak=Math.max(...account.usage)
+    const lower=[...plans.keys()].filter(gb=>gb<previousSize).at(-1)
+    const minimum=Math.max(peak,previousNeeds?.minimum??0)
+    const reason=lower && lower<minimum?' Den neste mindre pakken har bare '+lower+' GB.':''
+    lastSize=previousSize
+    needs=previousNeeds
+    return answer('Anbefaling','Du brukte '+account.usage.join(', ')+' GB de siste tre månedene, med en topp på '+peak+' GB. '+previousSize+' GB er den rimeligste pakken som dekker både forbruket og behovet ditt.'+reason)
+  }
+  if(!recommend && wantsCatalogue(q)){
     account.proposal=null
     account.expires=0
     return {...answer('Priser','Her er alle mobilabonnementene våre per måned. '+catalogue+'.'),
       packages:[...plans]}
   }
-  const advice=declines.test(q)?undefined:advise(q,account,previousNeeds)
+  const advice=declines.test(q)?undefined:advise(q,account,previousNeeds,recommend)
   if(advice){
     needs=advice.needs
     lastSize=advice.gb
     account.proposal=null
     account.expires=0
-    return {...answer('Priser',advice.reply),choices:advice.choices}
+    return {...answer(recommend?'Anbefaling':'Priser',advice.reply),choices:advice.choices}
   }
   if(previousSize && /^(?:holder|passer|er) (?:den|det|pakken)(?: for meg| nok| stor nok| tilstrekkelig)?[?.!]*$/.test(q))
     q='holder '+previousSize+' gb'
@@ -156,7 +167,7 @@ function chat(text:string,intent:string|null){
   if(sizes.length>1&&ask(/forskjell|skiller|sammenlign|differanse/)&&sizes.every(x=>plans.has(x)))
     return answer('Priser',`Forskjellen er ${Math.abs(plans.get(sizes[0])!-plans.get(sizes[1])!)} kr per måned. ${catalogue}.`)
   if(!bill&&!cheaper&&own&&(lookup||ask(/fastpris|betaler jeg|månedspris|inkludert|har jeg\?|har jeg nå|hvor (?:mye|mange) (?:gb|data) har/))&&!ask(/brukte|forbruk|surfe|bytte|kan jeg få/))return current()
-  const size=sizes[0]??(previous==='Priser'&&follow?previousSize:0)
+  const size=sizes[0]??((previous==='Priser'||previous==='Anbefaling')&&follow?previousSize:0)
   const change=!declined&&ask(/bytt|endre til|gå (?:ned|opp) til|velge /)
   if(size&&!bill&&!cheaper&&!ask(/brukt|forbruk/)&&!(change&&size===20&&account.plan>20)){
     lastSize=size

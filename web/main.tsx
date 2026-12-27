@@ -70,6 +70,8 @@ function App(){
               </div>)}
               {busy && <p>{account.mode==='Lokal AI-demo'?'Tolker meldingen … Første gang lastes språkmodellen inn.':'Behandler …'}</p>}
             </div>
+            {messages.at(-1)?.packages && <button className="chip mt-3" disabled={busy}
+              onClick={()=>send('Hva passer best for meg?')}>Hva passer best for meg?</button>}
             {messages.at(-1)?.choices && <div className="flex gap-2 flex-wrap mt-3" role="group" aria-label="Svar på oppfølgingsspørsmål">
               {messages.at(-1)?.choices?.map(choice=><button key={choice} className="chip" disabled={busy} onClick={()=>send(choice)}>{choice}</button>)}
             </div>}

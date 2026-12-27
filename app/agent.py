@@ -72,6 +72,8 @@ def choose(message):
     context = lookup(message)
     if unlimited(message):
         return "guide", context, "lokal"
+    if re.fullmatch(CATALOGUE["bestFit"], query):
+        return "compare", "", "Anbefaling"
     if wants_catalogue(query):
         prices = ", ".join(f"{gb} GB til {price} kr" for gb, price in PLANS.items())
         return "guide", f"Alle mobilabonnementene våre per måned. {prices}.", "Priser"
