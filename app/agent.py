@@ -1,16 +1,24 @@
 import json
 import os
 import re
+from pathlib import Path
 
 import httpx
 
 from .firewall import TOOLS, screen
 from .guide import lookup, unlimited
 
+DECLINE = re.compile(json.loads(Path(__file__).with_name("decline.json").read_text(encoding="utf8")), re.I)
+
+
+def declines(message):
+    """A clear "no thanks". Code may withdraw an offer on this, never create one."""
+    return bool(DECLINE.search(message))
+
 
 def local(message, context):
     bill = "faktura|regning|trukket|invoice"
-    price = "billig|rimelig|spar|anbefal|forbruk|passer|dyrt|cheaper"
+    price = "koster (?:det )?mindre|betaler (?:jeg )?for mye|billig|rimelig|spar|anbefal|forbruk|passer|dyrt|cheaper"
     if re.search(bill, message, re.I) and re.search(price, message, re.I):
         return "review"
     for pattern, action in [
@@ -25,7 +33,7 @@ def local(message, context):
 
 def wants_comparison(message):
     return bool(re.search(
-        r"billig|rimelig|cheaper|spar[e ]|anbefal|sammenlign|dyrt|betale mindre|kutte|"
+        r"koster (?:det )?mindre|betaler (?:jeg )?for mye|billig|rimelig|cheaper|spar[e ]|anbefal|sammenlign|dyrt|betale mindre|kutte|"
         r"redusere|lavere pris|save money|cut.*cost", message, re.I))
 
 

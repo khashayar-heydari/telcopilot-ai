@@ -81,11 +81,21 @@ class Message(BaseModel):
 
 @app.post("/api/chat")
 def chat(body: Message, uid=Depends(customer)):
-    choice = agent.choose(body.message)
-    if choice[0] in {"compare", "review"} and not agent.wants_comparison(body.message):
-        choice = ("invoice" if choice[0] == "review" else "unknown", "", choice[2])
+    action, context, source = agent.choose(body.message)
+    declined = agent.declines(body.message)
+    if declined and action != "deny":
+        if action == "review":
+            action = "invoice"
+        elif action in {"compare", "unknown"}:
+            action = "decline"
+    # The keyword router guesses too eagerly. A language model's choice stands,
+    # since switching still needs the customer's confirmation.
+    elif source == "lokal" and action in {"compare", "review"} and not agent.wants_comparison(body.message):
+        action = "invoice" if action == "review" else "unknown"
     with db.engine.begin() as conn:
-        return service.run(conn, uid, *choice)
+        if declined:
+            service.withdraw(conn, uid)
+        return service.run(conn, uid, action, context, source)
 
 
 class TicketConfirmation(BaseModel):

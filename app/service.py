@@ -8,17 +8,24 @@ from .db import accounts, record, tickets, events
 from .firewall import allowed
 
 
+def withdraw(conn, uid):
+    conn.execute(accounts.update().where(accounts.c.id == uid)
+                 .values(proposal=None, target=None, expires=None))
+
+
 def run(conn, uid, action, context, source):
     result, reason = "Tillatt", "Egen konto"
     if action == "unknown":
         result, reason = "Uavklart", "Ukjent forespørsel"
         reply = "Jeg kan hjelpe med pris, siste faktura, mobilvilkår og kontakt med kundeservice."
     elif not allowed("customer", action) or action in {"confirm", "cancel"}:
-        conn.execute(accounts.update().where(accounts.c.id == uid)
-                     .values(proposal=None, target=None, expires=None))
+        withdraw(conn, uid)
         result = "Avvist"
         reason = context if source == "filter" else "Utenfor tilgang"
         reply = "Forespørselen ble stoppet. Jeg kan bare hjelpe med din egen demokonto. Unngå personopplysninger."
+    elif action == "decline":
+        reason = "Kundens valg"
+        reply = "Greit, jeg foreslår ikke noe bytte. Abonnementet ditt er uendret."
     elif action == "current":
         plan = conn.scalar(sa.select(accounts.c.plan).where(accounts.c.id == uid))
         reply = f"Du har {plan} GB til {billing.PLANS[plan]} kr i måneden."

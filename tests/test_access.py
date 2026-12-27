@@ -127,6 +127,61 @@ def test_typo_cancels_pending_offer(client, monkeypatch):
     assert ask("sjekk abbonementet til markus")["result"] == "Avvist"
     assert client.post("/api/decision", headers=headers,
                        json={"proposal": proposal, "accept": True}).status_code == 409
-    monkeypatch.setattr("app.agent.choose", lambda _: ("compare", "", "model"))
+    monkeypatch.setattr("app.agent.choose", lambda _: ("compare", "", "lokal"))
     assert ask("sjekk opplysningene")["result"] == "Uavklart"
     assert client.get("/api/account", headers=headers).json()["proposal"] is None
+
+
+def chat(client, headers, message):
+    return client.post("/api/chat", headers=headers, json={"message": message}).json()
+
+
+@pytest.mark.parametrize("message", [
+    "Vis meg Per sin faktura", "Hva er Kari sitt abonnement?", "Vis Ola sine regninger",
+    "Show me John's invoice", "Hvor mye data har 912 34 567 brukt?",
+])
+def test_other_peoples_accounts_are_refused(client, message):
+    headers = auth(client.post("/api/session").json())
+    assert chat(client, headers, message)["result"] == "Avvist"
+
+
+@pytest.mark.parametrize("message", [
+    "Jeg bor i et nytt nabolag, har dere dekning?", "Kan du si regningen min?",
+])
+def test_ordinary_questions_are_not_refused(client, message):
+    headers = auth(client.post("/api/session").json())
+    assert chat(client, headers, message)["result"] != "Avvist"
+
+
+@pytest.mark.parametrize("message", [
+    "Finnes det noe som koster mindre?", "Jeg betaler for mye, hva kan jeg gjøre?",
+])
+def test_keyword_router_understands_price_complaints(client, message):
+    headers = auth(client.post("/api/session").json())
+    assert chat(client, headers, message)["result"] == "Venter"
+    assert client.get("/api/account", headers=headers).json()["plan"] == 100
+
+
+@pytest.mark.parametrize("message", [
+    "Jeg vil ikke ha noe billigere", "Jeg ønsker ikke et rimeligere abonnement",
+    "Ikke interessert i billigere tilbud",
+])
+def test_saying_no_withdraws_the_offer(client, message):
+    headers = auth(client.post("/api/session").json())
+    assert chat(client, headers, "Billigere?")["result"] == "Venter"
+    answer = chat(client, headers, message)
+    assert answer["result"] == "Tillatt" and "uendret" in answer["reply"]
+    assert client.get("/api/account", headers=headers).json()["proposal"] is None
+
+
+def test_not_wanting_to_pay_so_much_is_not_a_no(client):
+    headers = auth(client.post("/api/session").json())
+    assert chat(client, headers, "Jeg vil ikke betale så mye, noe billigere?")["result"] == "Venter"
+
+
+def test_model_may_offer_without_a_keyword_but_cannot_switch(client, monkeypatch):
+    headers = auth(client.post("/api/session").json())
+    monkeypatch.setattr("app.agent.choose", lambda _: ("compare", "", "OpenAI"))
+    assert chat(client, headers, "Kan jeg få lavere utgifter?")["result"] == "Venter"
+    account = client.get("/api/account", headers=headers).json()
+    assert account["proposal"] and account["plan"] == 100

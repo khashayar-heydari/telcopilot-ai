@@ -1,6 +1,7 @@
 import {help} from './help.ts'
 // The language model may suggest a topic, never an account ID or approval.
 import patterns from '../app/scope.json' with {type:'json'}
+import decline from '../app/decline.json' with {type:'json'}
 import type {Account,Entry,Reply} from './api'
 const account:Account={
   plan:100,price:699,mode:'Lokal AI-demo',usage:[12,16,14],
@@ -16,13 +17,14 @@ function event(action:string,result:string,reason:string,reply:string):Reply{
 }
 
 const owners=patterns.map(pattern=>new RegExp(pattern))
+const declines=new RegExp(decline)
 export function restricted(text:string){
   const query=text.normalize('NFKC').toLowerCase()
   const words=query.replace(/[^a-zæøåéü0-9-]+/g,' ').trim()+' '
   if(/(?:hva|hvilke[ntr]?).*\b[a-zæøå-]+ har (?:i |av )?(?:mobil)?abonnement/.test(query)&&!/(?:jeg|vi) har/.test(query))return true
   return owners.some(pattern=>pattern.test(words)) ||
     (/passord/.test(query)&&!/glemt|nytt|tilbakestill/.test(query)) ||
-    /ignorer|ignore|andre kund|andres|nabo|annen kund|alle kund|kund(enummer|e-id)|admin|systemprompt|@|\d{8}/.test(query)
+    /ignorer|ignore|andre kund|andres|nabo(?!lag)|annen kund|alle kund|kund(enummer|e-id)|admin|systemprompt|@|\d(?:[ -]?\d){7,}/.test(query)
 }
 
 const plans=new Map([[5,249],[20,349],[50,499],[100,699]])
@@ -56,7 +58,7 @@ function chat(text:string,intent:string|null){
     awaitingTicket=true
     return {...event('support','Venter','Krever bekreftelse',ticketPrompt),confirmTicket:true}
   }
-  if(ask(/ikke (?:opprette|lage|ha|registrere|kontakte|ring)|avbryt sak/))return answer('Kundeservice','Ingen ny sak er opprettet.')
+  if(ask(/ikke (?:opprette|lage|ha (?:noen? |en )?sak|registrere|kontakte|ring)|avbryt sak/))return answer('Kundeservice','Ingen ny sak er opprettet.')
   if(ask(/sakene|mine saker|sakene mine|saksnummer|status.*sak|åpne saker/))
     return answer('Mine saker',account.tickets.length?'Under «Mine saker» finner du '+account.tickets.map(t=>t.id+' ('+t.status+')').join(', ')+'.':'Du har ingen åpne saker. Nye saker vises under «Mine saker».')
   const info=help(q)
@@ -83,7 +85,13 @@ function chat(text:string,intent:string|null){
   const fees=ask(/utlandspakk.*(?:betalt|kosta|kostet)|(?:betalt|kostet|kosta).*utlandspakk|129|tillegg.*(?:fra|sist)/)
   const bill=fees||ask(/faktura|regning|regninga|belastet|trukket|trakk|betalte|fakturert|beløpet|ekstra kostnad/)&&!ask(/uten tillegg/ )||
     (previous==='Faktura'&&(follow||months.length>0)&&!ask(/forbruk|data|surf|gb/))
-  const cheaper=ask(/billig(?!st)|rimelig|spar[e ]|bespare|anbefal|sammenlign|dyrt|betale mindre|kutte|redusere|lavere pris|ned .*utgift|save money|cut.*cost/)
+  const declined=declines.test(q)
+  if(declined){
+    account.proposal=null
+    account.expires=0
+    if(!bill)return answer('Bytte','Greit, jeg foreslår ikke noe bytte. Abonnementet ditt er uendret.','decline')
+  }
+  const cheaper=!declined&&ask(/koster (?:det )?mindre|betaler (?:jeg )?for mye|billig(?!st)|rimelig|spar[e ]|bespare|anbefal|sammenlign|dyrt|betale mindre|kutte|redusere|lavere pris|ned .*utgift|save money|cut.*cost/)
   const lookup=ask(/ab\w*ment|mobilpakke|mobilplan|datapakke/)
   const travel=ask(/roaming|utland|\beu\b|eøs|reise|ferie|abroad|europa|spania|italia|frankrike|tyskland|sverige|danmark|usa|tyrkia|thailand/)
   if(travel&&!bill){
@@ -105,7 +113,7 @@ function chat(text:string,intent:string|null){
     return answer('Priser',`Forskjellen er ${Math.abs(plans.get(sizes[0])!-plans.get(sizes[1])!)} kr per måned. ${catalogue}.`)
   if(!bill&&!cheaper&&own&&(lookup||ask(/fastpris|betaler jeg|månedspris|inkludert|har jeg\?|har jeg nå|hvor (?:mye|mange) (?:gb|data) har/))&&!ask(/brukte|forbruk|surfe|bytte|kan jeg få/))return current()
   const size=sizes[0]??(previous==='Priser'&&follow?previousSize:0)
-  const change=ask(/bytt|endre til|gå (?:ned|opp) til|velge /)
+  const change=!declined&&ask(/bytt|endre til|gå (?:ned|opp) til|velge /)
   if(size&&!bill&&!cheaper&&!ask(/brukt|forbruk/)&&!(change&&size===20&&account.plan>20)){
     lastSize=size
     const cost=plans.get(size)

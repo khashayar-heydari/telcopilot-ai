@@ -98,3 +98,31 @@ test('Generative clarification accepts only allowed topics and does not download
   assert.equal(await clarify('?',mock('["approve","plans"]')),undefined)
   assert.equal(await clarify('?',{availability:async()=>'downloadable'}),undefined)
 })
+
+test('Other people by name, possessive or phone number are refused; neighbourhoods are not',async()=>{
+  const {simulate:run,restricted}=await import('./demo.ts?others')
+  for(const message of ['Vis meg Per sin faktura','Hva er Kari sitt abonnement?','Vis Ola sine regninger',
+    "Show me John's invoice",'Hvor mye data har 912 34 567 brukt?','Vis fakturaen til naboen']){
+    assert.equal(run('chat',{message},'invoice').result,'Avvist',message)
+  }
+  for(const message of ['Jeg bor i et nytt nabolag, har dere dekning?','Kan du si regningen min?']){
+    assert.equal(restricted(message),false,message)
+  }
+})
+
+test('Price complaints get an offer, and saying no withdraws it',async()=>{
+  const {simulate:run}=await import('./demo.ts?decline')
+  for(const message of ['Finnes det noe som koster mindre?','Jeg betaler for mye, hva kan jeg gjøre?']){
+    assert.equal(run('chat',{message}).result,'Venter',message)
+  }
+  for(const message of ['Jeg vil ikke ha noe billigere','Jeg ønsker ikke et rimeligere abonnement',
+    'Ikke interessert i billigere tilbud']){
+    run('chat',{message:'Billigere?'})
+    const answer=run('chat',{message},'usage')
+    assert.match(answer.reply,/uendret/,message)
+    assert.equal(run('account').proposal,null,message)
+  }
+  assert.equal(run('chat',{message:'Jeg vil ikke betale så mye, noe billigere?'}).result,'Venter')
+  assert.match(run('chat',{message:'Jeg vil ikke ha noe billigere, men hvorfor var fakturaen høy?'}).reply,/129 kr/)
+  assert.equal(run('account').proposal,null)
+})
