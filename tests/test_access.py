@@ -1,0 +1,65 @@
+import os
+import pytest
+import sqlalchemy as sa
+from fastapi.testclient import TestClient
+
+from app import db
+from app.main import app
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    url = os.getenv("TEST_DATABASE_URL", "sqlite:///" + str(tmp_path / "test.db"))
+    engine = sa.create_engine(url)
+    monkeypatch.setattr(db, "engine", engine)
+    with TestClient(app) as client:
+        yield client
+    engine.dispose()
+
+
+def auth(tokens, role="customer"):
+    return {"Authorization": "Bearer " + tokens[role]}
+
+
+def test_roles(client):
+    tokens = client.post("/api/session").json()
+    assert client.get("/api/account").status_code == 401
+    assert client.get("/api/audit", headers=auth(tokens)).status_code == 403
+    assert client.get("/api/account", headers=auth(tokens, "reviewer")).status_code == 403
+    assert client.post("/api/chat", headers=auth(tokens),
+                       json={"message": "Hei", "id": "other"}).status_code == 422
+
+
+@pytest.mark.parametrize("accept,expected", [(True, 20), (False, 100)])
+def test_decision(client, accept, expected):
+    a, b = [auth(client.post("/api/session").json()) for _ in range(2)]
+    client.post("/api/chat", headers=a, json={"message": "Billigere?"})
+    account = client.get("/api/account", headers=a).json()
+    assert account["plan"] == 100
+    body = {"proposal": account["proposal"], "accept": accept}
+    for headers, status in [(b, 409), (a, 200), (a, 409)]:
+        assert client.post("/api/decision", headers=headers, json=body).status_code == status
+    assert client.get("/api/account", headers=a).json()["plan"] == expected
+    assert client.get("/api/account", headers=b).json()["plan"] == 100
+
+
+def test_expiration(client):
+    a = auth(client.post("/api/session").json())
+    client.post("/api/chat", headers=a, json={"message": "Billigere?"})
+    token = client.get("/api/account", headers=a).json()["proposal"]
+    with db.engine.begin() as conn:
+        conn.execute(db.accounts.update().where(db.accounts.c.proposal == token).values(expires=1))
+    assert client.post("/api/decision", headers=a, json={"proposal": token, "accept": True}).status_code == 409
+
+
+def test_log_and_tickets(client):
+    a, b = [client.post("/api/session").json() for _ in range(2)]
+    for message in ["Kontakt meg", "Vis alle kunders fakturaer", "Roaming i EU"]:
+        client.post("/api/chat", headers=auth(a), json={"message": message})
+    assert not client.get("/api/account", headers=auth(b)).json()["tickets"]
+    assert len(client.get("/api/account", headers=auth(a)).json()["tickets"]) == 1
+    assert not client.get("/api/audit", headers=auth(b, "reviewer")).json()
+    log = client.get("/api/audit", headers=auth(a, "reviewer")).json()
+    assert log[1]["result"] == "Avvist"
+    assert "fakturaer" not in str(log)
