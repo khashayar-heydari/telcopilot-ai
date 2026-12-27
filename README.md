@@ -1,12 +1,16 @@
 # TelcoPilot AI
 
+[Try the interactive demo](https://telcopilot-kh-demo.azurecrust1.chatgpt.site) · [Local model experiment](evaluation/README.md)
+
+The public demo runs entirely in your browser using simulated decisions and fictional data. Try **Sjekk prisen**, confirm a switch, then choose **Test tilgang** and open **Sikkerhetslogg**. Reload to reset. Build it with `npm --prefix web run build -- --mode demo`. The default build uses the FastAPI backend.
+
 A Norwegian telecom sandbox for exploring how much authority a customer service agent should have.
 All accounts, invoices and prices are fictional. Built with Codex.
 
 ## Try the Norwegian demo
 
 On Windows, extract the entire ZIP, install Python 3.12 with the Python launcher and run
-`Start.cmd`. Open http://127.0.0.1:8000. The ZIP includes the compiled web client.
+`Start.cmd`. Open http://127.0.0.1:8000. The original packaged demo includes a compiled client. GitHub source archives require Node 24 for the build.
 The first run needs internet access for Python dependencies. The launcher disables external
 model calls and uses SQLite. Stop the server with Ctrl+C.
 
@@ -58,7 +62,7 @@ index to other clients via `python -m app.mcp_server` from the project root.
   proposal ID and expiry before consuming the proposal. A newer offer replaces the old one.
 - Each demo has the same synthetic usage and invoices. Plan changes, tickets and log
   entries are stored separately per account. Messages stay out of the application audit log.
-- Local demonstration only. Keep the server on loopback. Before public deployment add
+- Local backend only. Keep the server on loopback. Before public deployment add
   real authentication, abuse and spend limits, retention controls and independent review.
   With SQLite, stop the server and remove telco.db to discard local demo state.
 - Tests use mocked model responses. Passing offline examples does not measure live model
