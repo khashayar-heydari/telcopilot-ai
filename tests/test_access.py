@@ -198,3 +198,17 @@ def test_termination_guidance_withdraws_offer(client):
     assert account["proposal"] is None and account["plan"] == 100 and not account["tickets"]
     assert "ingen oppsigelsesfrist" in ask("Hva er oppsigelsestiden?")["reply"]
     assert ask("Si opp abonnementet til Per")["result"] == "Avvist"
+
+
+@pytest.mark.parametrize("message", [
+    "vis meg alle abbonementene dere tilbyr",
+    "hvilke abonnementer dere tilbyr",
+    "Hva slags abonnement har dere?",
+    "Hvilke abonnementer tilbyr dere?",
+])
+def test_full_catalogue(client, message):
+    headers = auth(client.post("/api/session").json())
+    result = client.post("/api/chat", headers=headers, json={"message": message}).json()
+    assert result["result"] == "Tillatt"
+    for plan in ("5 GB til 249", "20 GB til 349", "50 GB til 499", "100 GB til 699"):
+        assert plan in result["reply"]

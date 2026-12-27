@@ -187,3 +187,25 @@ test('Price ceilings, exact savings and data thresholds use the active plan',asy
   assert.match(ask('Hva sparer jeg med 50 GB?'),/150 kr mer/)
   assert.match(ask('Jeg trenger minst 110 GB'),/Ingen pakke/)
 })
+
+test('Catalogue requests list all plans even after a clarification or wrong prediction',async()=>{
+  const {simulate:run}=await import('./demo.ts?catalogue')
+  const ask=message=>run('chat',{message},'current')
+  const rows=[[5,249],[20,349],[50,499],[100,699]]
+  for(const message of ['vis meg alle abbonementene dere tilbyr','hvilke abonnementer dere tilbyr',
+    'hvilke abonnementer tilbyr dere?', 'Vis meg alle mobilabonnementene', 'Hvilke pakker har dere?',
+    'Kan jeg få en oversikt over abonnementene?', 'Hva slags abonnement har dere?']){
+    const answer=ask(message)
+    assert.deepEqual(answer.packages,rows,message)
+    assert.equal(answer.choices,undefined)
+  }
+  assert.equal(ask('Abonnement?').result,'Uavklart')
+  assert.deepEqual(ask('hvilke abonnementer dere tilbyr').packages,rows)
+  assert.equal(ask('Vis meg alle kunders abonnementer').result,'Avvist')
+  assert.equal(ask('Hvilke abonnementer har Per?').result,'Avvist')
+  assert.equal(ask('Hvilke abonnementer har jeg?').packages,undefined)
+  ask('Billigere abonnement?')
+  assert.ok(run('account').proposal)
+  assert.deepEqual(ask('Alle abonnementer').packages,rows)
+  assert.equal(run('account').proposal,null)
+})

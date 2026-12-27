@@ -1,0 +1,5 @@
+{
+  "product": "(?:mobil)?(?:ab+on+e?m+ent(?:er|ene|et|a)?|pakke(?:r|ne)?|plan(?:er|ene)?)|datapakke(?:r|ne)?",
+  "request": "(?:alle|hvilke|hva slags|tilgjengelige|deres|ulike|forskjellige) (?:de |våre |deres |ulike |forskjellige )?pakke|pakke (?:som )?(?:dere (?:har|tilbyr|selger)|(?:har|tilbyr|selger) dere|hos dere|kan jeg velge|finnes)|(?:oversikt|utvalg|liste).*pakke|(?:vis|list|sammenlign) (?:meg )?pakke$|^pakke deres$|prisliste",
+  "exclude": "har jeg|jeg har|mine |mitt |min pakke|på kontoen|faktura|regning|binding|oppsigelse|[0-9] *gb|familie|student|utland|roaming"
+}

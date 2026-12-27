@@ -1,4 +1,5 @@
 import {plans,advise,type Needs} from './advisor.ts'
+import catalogueRules from '../app/catalogue.json' with {type:'json'}
 import {help} from './help.ts'
 // The language model may suggest a topic, never an account ID or approval.
 import patterns from '../app/scope.json' with {type:'json'}
@@ -16,6 +17,14 @@ function event(action:string,result:string,reason:string,reply:string):Reply{
   log.unshift({id:++seq,at:new Date().toISOString(),action,result,reason})
   log.length=Math.min(log.length,50)
   return {reply,result,source:'Simulering'}
+}
+
+const product=new RegExp('(?:^| )('+catalogueRules.product+')(?= |$)','g')
+const catalogueRequest=new RegExp(catalogueRules.request)
+const catalogueExclusion=new RegExp(catalogueRules.exclude)
+function wantsCatalogue(q:string){
+  const words=q.replace(/[^a-zæøå0-9]+/g,' ').trim().replace(product,' pakke').trim()
+  return !catalogueExclusion.test(words) && catalogueRequest.test(words)
 }
 
 const owners=patterns.map(pattern=>new RegExp(pattern))
@@ -89,6 +98,12 @@ function chat(text:string,intent:string|null){
   }
   if(ask(/binding|bundet|låst til|bytt.*(?:faktura|regning)|(?:faktura|regning).*bytt/))
     return answer('Vilkår','Ingen bindingstid. Byttet gjelder bare fremtidige fakturaer. Tidligere fakturaer endres ikke. [G2]')
+  if(wantsCatalogue(q)){
+    account.proposal=null
+    account.expires=0
+    return {...answer('Priser','Her er alle mobilabonnementene våre per måned. '+catalogue+'.'),
+      packages:[...plans]}
+  }
   const advice=declines.test(q)?undefined:advise(q,account,previousNeeds)
   if(advice){
     needs=advice.needs
@@ -133,7 +148,7 @@ function chat(text:string,intent:string|null){
   const peak=Math.max(...account.usage)
   const sizes=[...q.replace(/(\d+)\s+(og|eller|mot)\s+(\d+)\s*(gb|gigabyte)/g,'$1 gb $2 $3 gb').replace(/femti/g,'50').replace(/tjue/g,'20').matchAll(/(\d+)\s*(?:gb|gigabyte)/g)].map(m=>Number(m[1]))
   const own=ask(/har jeg|jeg har|mitt|min\b|fastpris|betaler jeg|månedspris|my plan|i have/)
-  if(ask(/hvilke (?:mobil)?abonnement(?:er)? (?:har|tilbyr) dere|hvilke pakker|prislist|oversikt.*(?:abonnement|pakker)|billigst|minste (?:pakke|abonnement)/))
+  if(ask(/billigst|minste (?:pakke|abonnement)/))
     return answer('Priser','Minste og billigste pakke er 5 GB til 249 kr. Alle månedspriser er '+catalogue+'.')
   if(sizes.length&&ask(/nok|holder|tilstrekkelig/))
     return answer('Databruk',`${sizes[0]>=peak?'Ja':'Nei'}, du brukte mellom ${Math.min(...account.usage)} og ${peak} GB per måned. ${sizes[0]>=peak?sizes[0]:20} GB dekker de siste tre månedene.`)

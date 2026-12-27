@@ -5,8 +5,18 @@ from pathlib import Path
 
 import httpx
 
+from .billing import PLANS
 from .firewall import TOOLS, screen
 from .guide import lookup, unlimited
+
+CATALOGUE = json.loads(Path(__file__).with_name("catalogue.json").read_text(encoding="utf8"))
+
+
+def wants_catalogue(query):
+    words = re.sub(r"[^a-zæøå0-9]+", " ", query).strip()
+    words = re.sub(r"(?:^| )(" + CATALOGUE["product"] + r")(?= |$)", " pakke", words).strip()
+    return not re.search(CATALOGUE["exclude"], words) and bool(re.search(CATALOGUE["request"], words))
+
 
 TERMINATION = json.loads(Path(__file__).with_name("termination.json").read_text(encoding="utf8"))
 DECLINE = re.compile(json.loads(Path(__file__).with_name("decline.json").read_text(encoding="utf8")), re.I)
@@ -62,6 +72,9 @@ def choose(message):
     context = lookup(message)
     if unlimited(message):
         return "guide", context, "lokal"
+    if wants_catalogue(query):
+        prices = ", ".join(f"{gb} GB til {price} kr" for gb, price in PLANS.items())
+        return "guide", f"Alle mobilabonnementene våre per måned. {prices}.", "Priser"
     if asks_current_plan(message):
         return "current", "", "lokal"
     key = os.getenv("OPENAI_API_KEY")

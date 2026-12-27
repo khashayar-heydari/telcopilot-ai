@@ -32,6 +32,7 @@ for(const [message,expected,fragment] of [
 
 // Whole conversations with real predictions, including one-word replies.
 for(const turns of [
+  [["vis meg alle abbonementene dere tilbyr",/249.*349.*499.*699/],["hvilke abonnementer dere tilbyr",/249.*349.*499.*699/]],
   [['Oktober?',/databruk eller faktura/],['Faktura',/oktober.*699/]],
   [['Abonnement?',/hvilket abonnement/],['Mitt',/100 GB til 699/]],
   [['Jeg trenger minst 30 GB og har maks 400 kr',/Ingen pakke.*50 GB.*20 GB/],

@@ -60,7 +60,13 @@ function App(){
             <header><AudioLines className="logo" size={32}/> Mobilassistent</header>
             <div className={messages.length===1?"thread start":"thread"} ref={thread} aria-live="polite">
               {messages.map((m,i)=><div key={i} className={i===0 && messages.length===1?"welcome":m.mine?'mine':'agent'}>
-                {m.reply}{i===0 && messages.length===1 && <div className="intro">{account.mode==='Lokal AI-demo'?'Spør om faktura og databruk, eller prøv «Jeg trenger minst 30 GB og har maks 400 kr».':'Jeg kan forklare fakturaen og se om du kan spare penger.'}</div>}{m.source && <small>{m.source} · {m.result}</small>}
+                {m.packages?<table className="plan-list">
+                  <caption>Alle mobilabonnementene våre</caption>
+                  <thead><tr><th>Data</th><th>Pris per måned</th></tr></thead>
+                  <tbody>{m.packages.map(([gb,price])=><tr key={gb}>
+                    <th scope="row">{gb} GB</th><td>{price} kr</td>
+                  </tr>)}</tbody>
+                </table>:m.reply}{i===0 && messages.length===1 && <div className="intro">{account.mode==='Lokal AI-demo'?'Spør om faktura og databruk, eller prøv «Jeg trenger minst 30 GB og har maks 400 kr».':'Jeg kan forklare fakturaen og se om du kan spare penger.'}</div>}{m.source && <small>{m.source} · {m.result}</small>}
               </div>)}
               {busy && <p>{account.mode==='Lokal AI-demo'?'Tolker meldingen … Første gang lastes språkmodellen inn.':'Behandler …'}</p>}
             </div>

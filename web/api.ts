@@ -8,7 +8,7 @@ export type Account = {
   target:number, cost:number, expires:number
 }
 export type Entry = {id:number,at:string,action:string,result:string,reason:string}
-export type Reply = {choices?:string[],confirmTicket?:boolean,reply:string,source?:string,result?:string}
+export type Reply = {packages?:[number,number][],choices?:string[],confirmTicket?:boolean,reply:string,source?:string,result?:string}
 
 let tokens: {customer:string,reviewer:string}
 export async function start(){
