@@ -1,6 +1,6 @@
 import React,{useEffect,useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ArrowUpRight, ChartNoAxesCombined, FileText, BookOpen, Fingerprint, Headphones, AudioLines, ArrowUp, RotateCcw, ShieldCheck, MessagesSquare} from 'lucide-react'
+import {ListChecks, ArrowUpRight, ChartNoAxesCombined, FileText, BookOpen, Fingerprint, Headphones, AudioLines, ArrowUp, RotateCcw, ShieldCheck, MessagesSquare} from 'lucide-react'
 import {api,start,Account,Entry,Reply} from './api'
 import {Summary,Audit} from './Panels'
 import './style.css'
@@ -28,7 +28,14 @@ function App(){
     setAccount(a); setEntries(e)
   }
   useEffect(()=>{start().then(refresh).catch(e=>setError(e.message))},[])
-  useEffect(()=>{if(thread.current)thread.current.scrollTop=thread.current.scrollHeight},[messages,audit,busy])
+  useEffect(()=>{
+    const box=thread.current
+    if(!box)return
+    const last=box.lastElementChild
+    if(messages.at(-1)?.sections && last){
+      box.scrollTop+=last.getBoundingClientRect().top-box.getBoundingClientRect().top-10
+    }else box.scrollTop=box.scrollHeight
+  },[messages,audit,busy])
   async function send(message:string,accept?:boolean, ticket=false){
     if(!message.trim()||busy)return
     setBusy(true);setError('');if(accept===undefined && !ticket && message===input)setInput('')
@@ -60,7 +67,7 @@ function App(){
             <header><AudioLines className="logo" size={32}/> Mobilassistent</header>
             <div className={messages.length===1?"thread start":"thread"} ref={thread} aria-live="polite">
               {messages.map((m,i)=><div key={i} className={i===0 && messages.length===1?"welcome":m.mine?'mine':'agent'}>
-                {m.packages?<table className="plan-list">
+                {m.sections?<dl className="overview">{m.sections.map(s=><div key={s.title}><dt>{s.title}</dt><dd>{s.text}</dd></div>)}</dl>:m.packages?<table className="plan-list">
                   <caption>Alle mobilabonnementene våre</caption>
                   <thead><tr><th>Data</th><th>Pris per måned</th></tr></thead>
                   <tbody>{m.packages.map(([gb,price])=><tr key={gb}>
@@ -88,13 +95,14 @@ function App(){
               <div className="flex gap-2 mt-2">{[true,false].map(v=><button key={String(v)} disabled={busy}
                 onClick={()=>send(v?'Bekreft bytte':'Avbryt',v)}>{v?'Bekreft bytte':'Avbryt'}</button>)}</div>
             </div>}
-            <div className="examples flex gap-2 flex-wrap my-3">{examples.map(([label,q],i)=>
+            <div className="examples flex gap-2 flex-wrap my-3">{account.mode==='Lokal AI-demo' && <button className="chip" disabled={busy} onClick={()=>send('Gi meg en mobiloversikt')}><ListChecks size={17}/>Min oversikt</button>}
+              {examples.map(([label,q],i)=>
               <button className="chip" key={label} disabled={busy} onClick={()=>send(q)}>{React.createElement(icons[i],{size:17})}{label}</button>)}</div>
             <form onSubmit={e=>{e.preventDefault();send(input)}}>
               <input aria-label="Melding" value={input} maxLength={600} onChange={e=>setInput(e.target.value)} placeholder="Skriv en melding …"/>
               <button aria-label="Send" disabled={busy||!input.trim()}><ArrowUp size={20}/></button>
             </form>
-            <small>Bruk kun oppdiktede opplysninger. {account.mode==='OpenAI'?'Meldinger sendes til OpenAI.':account.mode==='Lokal AI-demo'?'MiniLM tolker spørsmål lokalt. Første melding laster ca. 41 MB. Meldinger blir i nettleseren.':'Lokale regler er aktive.'}</small>
+            <small>Bruk kun oppdiktede opplysninger. {account.mode==='OpenAI'?'Meldinger sendes til OpenAI.':account.mode==='Lokal AI-demo'?'MiniLM og en eventuell innebygd språkmodell tolker spørsmål lokalt. Første melding laster ca. 41 MB. Meldinger blir i nettleseren.':'Lokale regler er aktive.'}</small>
           </section>}
         </div>
         <Summary account={account}/>

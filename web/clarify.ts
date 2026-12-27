@@ -4,7 +4,7 @@ type Session={
   prompt:(input:string,settings:object)=>Promise<string>
   destroy:()=>void
 }
-type PromptAPI={availability:()=>Promise<string>,create:(options:object)=>Promise<Session>}
+export type PromptAPI={availability:()=>Promise<string>,create:(options:object)=>Promise<Session>}
 const topics={
   usage:'databruk',plans:'mobilpakker',billing:'faktura',payments:'betaling',
   support:'kundeservice',travel:'utenlandsbruk',sim:'SIM-kort',network:'dekning'

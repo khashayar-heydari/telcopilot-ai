@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import {overviewTopics,planOverview,composeOverview} from './overview'
 import {simulate,restricted} from "./demo"
 const demo = import.meta.env.MODE === "demo"
 export type Account = {
@@ -8,7 +9,7 @@ export type Account = {
   target:number, cost:number, expires:number
 }
 export type Entry = {id:number,at:string,action:string,result:string,reason:string}
-export type Reply = {packages?:[number,number][],choices?:string[],confirmTicket?:boolean,reply:string,source?:string,result?:string}
+export type Reply = {sections?:{title:string,text:string}[],packages?:[number,number][],choices?:string[],confirmTicket?:boolean,reply:string,source?:string,result?:string}
 
 let tokens: {customer:string,reviewer:string}
 export async function start(){
@@ -26,7 +27,21 @@ export async function api<T>(path:string, body?:object):Promise<T>{
       const {classify}=await import('./localModel')
       const intent=await classify(String(body.message))
       const answer=simulate(path,body,intent) as Reply
-      if(answer.result==='Uavklart' && answer.reply.startsWith('Hva vil du vite mer')){
+      const unresolved=answer.result==='Uavklart' && answer.reply.startsWith('Hva vil du vite mer')
+      const accountQuestion=unresolved && /mobil|abonn|pris|kroner|bruk|faktura|betale|pakke|data|kost|penger|økonomi/i.test(String(body.message))
+      if(answer.sections||accountQuestion){
+        const text=String(body.message)
+        const keys=await planOverview(text,overviewTopics(text.toLowerCase().trim().replace(/\s+/g,' ')))
+        if(keys && answer.sections){
+          const sections=composeOverview(simulate('account') as Account,keys)
+          return {...answer,sections,reply:sections.map(s=>s.text).join(' '),source:'Lokal språkmodell · kontodata'} as T
+        }
+        if(keys && unresolved){
+          const prompts={current:'Mitt abonnement',usage:'Vis databruk',invoice:'Forklar siste faktura',savings:'Hva passer best for meg?'}
+          return {...answer,reply:'Er det dette du vil se?',choices:keys.map(key=>prompts[key]),source:'Lokal språkmodell'} as T
+        }
+      }
+      if(unresolved&&!accountQuestion){
         const {clarify}=await import('./clarify')
         const question=await clarify(String(body.message))
         if(question)return {...answer,reply:question,source:'Lokal språkmodell'} as T

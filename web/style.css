@@ -85,3 +85,6 @@ h1{font-size:27px}.badge{font-size:12px;padding:5px 8px}
 .plan-list tr>*:last-child{text-align:right;padding-left:16px}
 .plan-list thead th{font-size:13px;color:#45655e;font-weight:500}
 .plan-list tbody tr{border-top:1px solid #cfe3dd}
+.overview dt{font-weight:700;color:#106655;font-size:.9em}
+.overview>div+div{border-top:1px solid #cfe3dd;padding-top:8px;margin-top:8px}
+.overview dd{margin:2px 0 0}

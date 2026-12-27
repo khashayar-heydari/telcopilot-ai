@@ -1,3 +1,4 @@
+import {overviewTopics,composeOverview} from './overview.ts'
 import {plans,advise,type Needs} from './advisor.ts'
 import catalogueRules from '../app/catalogue.json' with {type:'json'}
 import {help} from './help.ts'
@@ -76,6 +77,14 @@ function chat(text:string,intent:string|null){
   }
   const clarify=(reply:string,choices?:string[])=>({...event('unknown','Uavklart','Trenger avklaring',reply),choices})
   const current=()=>answer('Abonnement',`Du har ${account.plan} GB til ${account.price} kr i måneden.`,'current')
+  const keys=overviewTopics(q)
+  if(keys.length){
+    account.proposal=null
+    account.expires=0
+    const sections=composeOverview(account,keys)
+    const choices=keys.includes('savings')?['Hva passer best for meg?','Vis databruk']:['Hva passer best for meg?']
+    return {...answer('Mobiloversikt',sections.map(s=>s.text).join(' ')),sections,choices}
+  }
   if(ask(new RegExp(termination.pattern))){
     account.proposal=null
     account.expires=0
