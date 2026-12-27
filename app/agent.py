@@ -9,10 +9,14 @@ from .guide import lookup
 
 
 def local(message, context):
+    bill = "faktura|regning|trukket|invoice"
+    price = "billig|rimelig|spar|anbefal|forbruk|passer|dyrt|cheaper"
+    if re.search(bill, message, re.I) and re.search(price, message, re.I):
+        return "review"
     for pattern, action in [
         ("menneske|kundeservice|kontakt|ring meg|opprett sak", "support"),
-        ("faktura|regning|trukket|invoice", "invoice"),
-        ("billig|rimelig|spar|anbefal|forbruk|passer|dyrt|cheaper", "compare"),
+        (bill, "invoice"),
+        (price, "compare"),
     ]:
         if re.search(pattern, message, re.I):
             return action

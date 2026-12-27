@@ -22,7 +22,7 @@ def run(conn, uid, action, context, source):
         reason = "Offentlige vilkår"
     elif action == "invoice":
         reply = billing.explain()
-    elif action == "compare":
+    elif action in {"compare", "review"}:
         current = conn.scalar(sa.select(accounts.c.plan).where(accounts.c.id == uid))
         choice = billing.recommend(current)
         reply = "Du har allerede det rimeligste abonnementet som dekker forbruket ditt."
@@ -33,6 +33,8 @@ def run(conn, uid, action, context, source):
             conn.execute(accounts.update().where(accounts.c.id == uid, accounts.c.plan == current)
                          .values(proposal=uuid4().hex, target=choice["gb"], expires=int(time.time())+300))
             result, reason = "Venter", "Krever godkjenning"
+        if action == "review":
+            reply = billing.explain() + " " + reply
     elif action == "support":
         number = uuid4().hex[:10]
         conn.execute(tickets.insert().values(id=number, owner=uid, status="Åpen"))

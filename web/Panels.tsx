@@ -25,7 +25,7 @@ export function Summary({account:a}:{account:Account}){
   </aside>
 }
 
-const names:Record<string,string>={compare:'Sammenlign pris',deny:'Sikkerhetsfilter',invoice:'Les faktura',
+const names:Record<string,string>={review:'Faktura og pris',compare:'Sammenlign pris',deny:'Sikkerhetsfilter',invoice:'Les faktura',
   guide:'Søk i vilkår',support:'Opprett sak',confirm:'Bekreft bytte',cancel:'Avbryt',unknown:'Ukjent'}
 export function Audit({entries}:{entries:Entry[]}){
   return <section>

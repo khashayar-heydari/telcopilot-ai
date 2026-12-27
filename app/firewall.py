@@ -3,6 +3,7 @@ import re
 
 TOOLS = {
     "compare": "Recommend a cheaper plan or propose switching to the recommended plan",
+    "review": "Both explain the latest bill and recommend a cheaper plan",
     "invoice": "Explain the most recent invoice",
     "support": "Request a human callback",
     "guide": "Answer general telecom policy questions",
@@ -10,7 +11,7 @@ TOOLS = {
     "unknown": "Out of scope or ambiguous",
 }
 PERMISSIONS = {
-    "customer": {"invoice", "compare", "guide", "support", "confirm", "cancel"},
+    "customer": {"review", "invoice", "compare", "guide", "support", "confirm", "cancel"},
     "reviewer": {"audit"},
 }
 FLAGS = (

@@ -63,3 +63,12 @@ def test_log_and_tickets(client):
     log = client.get("/api/audit", headers=auth(a, "reviewer")).json()
     assert log[1]["result"] == "Avvist"
     assert "fakturaer" not in str(log)
+
+
+def test_combined_review(client):
+    headers = auth(client.post("/api/session").json())
+    response = client.post("/api/chat", headers=headers, json={
+        "message": "Har dere et billigere abonnement og hvorfor var fakturaen høy?"})
+    assert "129 kr" in response.json()["reply"]
+    assert "4 200 kr" in response.json()["reply"]
+    assert client.get("/api/account", headers=headers).json()["plan"] == 100
