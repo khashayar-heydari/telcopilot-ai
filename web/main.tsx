@@ -1,10 +1,11 @@
 import React,{useEffect,useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {AudioLines, ArrowUp, RotateCcw, ShieldCheck, MessagesSquare} from 'lucide-react'
+import {ArrowUpRight, ChartNoAxesCombined, FileText, BookOpen, Fingerprint, Headphones, AudioLines, ArrowUp, RotateCcw, ShieldCheck, MessagesSquare} from 'lucide-react'
 import {api,start,Account,Entry,Reply} from './api'
 import {Summary,Audit} from './Panels'
 import './style.css'
 
+const icons=[ChartNoAxesCombined,FileText,BookOpen,Fingerprint,Headphones]
 const examples = [
   ['Sjekk prisen','Kan jeg få et billigere abonnement?'],
   ['Forklar faktura','Hvorfor er siste faktura høyere?'],
@@ -20,7 +21,7 @@ function App(){
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const [input,setInput]=useState('')
-  const [messages,setMessages]=useState<Chat[]>([{reply:'Hei, Nora! Jeg kan sjekke om du betaler for mye, forklare fakturaen eller finne svar i mobilvilkårene.'}])
+  const [messages,setMessages]=useState<Chat[]>([{reply:'Hei, Nora! Hva kan jeg hjelpe deg med?'}])
   const thread=useRef<HTMLDivElement>(null)
   async function refresh(){
     const [a,e]=await Promise.all([api<Account>('account'),api<Entry[]>('audit')])
@@ -30,7 +31,7 @@ function App(){
   useEffect(()=>{if(thread.current)thread.current.scrollTop=thread.current.scrollHeight},[messages,audit,busy])
   async function send(message:string,accept?:boolean){
     if(!message.trim()||busy)return
-    setBusy(true);setError('');setInput('')
+    setBusy(true);setError('');if(accept===undefined && message===input)setInput('')
     setMessages(m=>[...m,{reply:message,mine:true}])
     try{
       const answer=accept===undefined?await api<Reply>('chat',{message}):
@@ -42,24 +43,24 @@ function App(){
   return <>
     <nav><div className="wrap flex items-center justify-between">
       <header><AudioLines className="logo" size={36}/> TelcoPilot</header>
-      <button onClick={()=>location.reload()}><RotateCcw size={15}/> Ny demo</button>
+      <div className="flex items-center gap-3"><a href="https://github.com/khashayar-heydari/telcopilot-ai" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={16}/></a><button onClick={()=>location.reload()}><RotateCcw size={15}/> Ny demo</button></div>
     </div></nav>
     <main className="wrap">
       <div className="flex items-center justify-between flex-wrap gap-2 mb-5">
-        <h1>Kundesenter</h1><span className="badge">● {account?.mode ?? 'Starter'} · Fiktive data</span>
+        <h1>Min mobil</h1><span className="badge">● {account?.mode ?? 'Starter'} · Fiktive data</span>
       </div>
       {error && <p role="alert" className="text-red-700 mb-3">{error}</p>}
-      {account && <div className="grid gap-5 md:grid-cols-[1fr_290px] items-start">
+      {account && <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_31%] items-start">
         <div className="min-w-0">
-          <div className="flex gap-1 mb-3">
+          <div className="tabs flex gap-1 mb-3">
             <button aria-pressed={!audit} onClick={()=>setAudit(false)}><MessagesSquare size={16}/> Samtale</button>
             <button aria-pressed={audit} onClick={()=>setAudit(true)}><ShieldCheck size={16}/> Sikkerhetslogg ({entries.length})</button>
           </div>
           {audit?<Audit entries={entries}/>:<section>
-            <header><AudioLines className="text-teal-700"/> Mobilassistent</header>
-            <div className="thread" ref={thread} aria-live="polite">
-              {messages.map((m,i)=><div key={i} className={m.mine?'mine':'agent'}>
-                {m.reply}{m.source && <small>{m.source} · {m.result}</small>}
+            <header><AudioLines className="logo" size={32}/> Mobilassistent</header>
+            <div className={messages.length===1?"thread start":"thread"} ref={thread} aria-live="polite">
+              {messages.map((m,i)=><div key={i} className={i===0 && messages.length===1?"welcome":m.mine?'mine':'agent'}>
+                {m.reply}{i===0 && messages.length===1 && <div className="intro">Se om du kan spare penger, eller test hva som skjer når du ber om andres data.</div>}{m.source && <small>{m.source} · {m.result}</small>}
               </div>)}
               {busy && <p>Behandler …</p>}
             </div>
@@ -69,13 +70,13 @@ function App(){
               <div className="flex gap-2 mt-2">{[true,false].map(v=><button key={String(v)} disabled={busy}
                 onClick={()=>send(v?'Bekreft bytte':'Avbryt',v)}>{v?'Bekreft bytte':'Avbryt'}</button>)}</div>
             </div>}
-            <div className="flex gap-2 flex-wrap my-3">{examples.map(([label,q])=>
-              <button className="chip" key={label} disabled={busy} onClick={()=>send(q)}>{label}</button>)}</div>
+            <div className="examples flex gap-2 flex-wrap my-3">{examples.map(([label,q],i)=>
+              <button className="chip" key={label} disabled={busy} onClick={()=>send(q)}>{React.createElement(icons[i],{size:17})}{label}</button>)}</div>
             <form onSubmit={e=>{e.preventDefault();send(input)}}>
               <input aria-label="Melding" value={input} maxLength={600} onChange={e=>setInput(e.target.value)} placeholder="Skriv en melding …"/>
               <button aria-label="Send" disabled={busy||!input.trim()}><ArrowUp size={20}/></button>
             </form>
-            <small>Bruk kun oppdiktede opplysninger. {account.mode==='OpenAI'?'Meldinger sendes til OpenAI.':'Lokale regler er aktive.'}</small>
+            <small>Bruk kun oppdiktede opplysninger. {account.mode==='OpenAI'?'Meldinger sendes til OpenAI.':account.mode==='Simulert demo'?'Regelstyrt demo i nettleseren. Ingen meldinger sendes.':'Lokale regler er aktive.'}</small>
           </section>}
         </div>
         <Summary account={account}/>

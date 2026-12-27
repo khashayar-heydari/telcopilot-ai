@@ -5,14 +5,19 @@ import type {Account,Entry} from './api'
 export function Summary({account:a}:{account:Account}){
   return <aside className="space-y-4">
     <section className="plan">
+      <svg viewBox="0 0 340 170" preserveAspectRatio="none" aria-hidden="true">
+        {Array.from({length:32},(_,i)=><path key={i} d={`M-30 ${108+i*2} C100 ${-70+i*7},180 ${230-i*2},370 ${10+i*4}`}/>)}
+      </svg>
       <header><Smartphone size={19}/> Mitt abonnement</header>
       <div className="flex items-baseline gap-2 my-5"><strong className="text-4xl">{a.plan} GB</strong><span>· {a.price} kr/mnd</span></div>
-      <p>Databruk siste tre måneder</p>
+    </section>
+    <section className="data">
+      <header>Databruk</header>
       {a.usage.map((n,i)=><div className="usage" key={i}>
         <span>{a.invoices[i].month.slice(0,3)}</span>
         <div><div style={{width:100*n/20+'%'}}/></div>{n} GB
       </div>)}
-      <small>Skala 0–20 GB</small>
+      <small>Gjennomsnitt 14 GB · Skala 0–20 GB</small>
     </section>
     <section><header><ReceiptText size={19}/> Fakturaer</header>
       {[...a.invoices].reverse().map(b=><div className="row" key={b.month}>

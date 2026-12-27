@@ -1,3 +1,6 @@
+/// <reference types="vite/client" />
+import {simulate} from "./demo"
+const demo = import.meta.env.MODE === "demo"
 export type Account = {
   plan:number, price:number, usage:number[], mode:string,
   invoices:{month:string,base:number,extra:number}[],
@@ -9,11 +12,13 @@ export type Reply = {reply:string,source?:string,result?:string}
 
 let tokens: {customer:string,reviewer:string}
 export async function start(){
+  if(demo)return
   const res = await fetch('/api/session',{method:'POST'})
   if(!res.ok) throw Error('Kunne ikke starte demoen.')
   tokens = await res.json()
 }
 export async function api<T>(path:string, body?:object):Promise<T>{
+  if(demo)return simulate(path,body) as T
   const token = path==='audit'?tokens.reviewer:tokens.customer
   const res = await fetch('/api/'+path,{
     method:body?'POST':'GET',

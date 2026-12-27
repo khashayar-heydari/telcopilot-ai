@@ -35,3 +35,47 @@ form{border:1px solid #b9ccd4;padding:7px 7px 7px 14px;border-radius:14px}
 form:focus-within{outline:2px solid teal}
 input{flex:1;min-width:0;outline:none}
 @media(max-width:540px){section{padding:14px}button{font-size:12px;padding:8px}.thread{height:230px}nav{margin-bottom:15px}}
+
+/* The public demo and the authenticated client share the same layout. */
+body{background:#f3f6f5;color:#122f30;font-size:16px}
+.wrap{max-width:1216px;padding-inline:4%}
+nav{border-color:#dce6e2;margin-bottom:24px}
+nav header{letter-spacing:-.8px;font-size:22px}
+nav button{border:1px solid #cddcd8}
+nav a{display:flex;align-items:center;gap:3px;font-size:14px;font-weight:600}
+nav a:hover{text-decoration:underline}
+.logo,form button,.mine,button[aria-pressed=true]{background:#073e39}
+.logo{color:#8bf4ca}
+h1{font-size:clamp(28px,3vw,38px);line-height:1.3;letter-spacing:-1.6px}
+.badge{background:#d6f2e7;color:#055d47}
+section{border-color:#dce6e2;box-shadow:0 5px 18px #14382d04}
+.plan{position:relative;overflow:hidden;background:linear-gradient(115deg,#043532,#075e50)}
+.plan svg[viewBox="0 0 340 170"]{position:absolute;right:0;bottom:0;width:100%;height:88%;stroke:#70f3bc;stroke-width:.8;fill:none;opacity:.58;mask-image:linear-gradient(125deg,transparent 30%,black)}
+.plan header,.plan div{position:relative}
+.plan div{margin:24px 0 6px}
+.plan span{font-size:14px}
+.usage{font-size:14px;grid-template-columns:30px auto 48px;gap:8px}
+.usage div{background:#e7f0ec;height:9px}
+.usage div div{background:#1b9979}
+.usage:nth-child(3) div div{background:#08604e}
+.thread{height:242px;overscroll-behavior:contain}
+.thread.start{display:flex;align-items:center;padding:0}
+.thread .welcome{font-size:clamp(23px,2vw,30px);font-weight:650;line-height:1.22;letter-spacing:-.8px;padding:0;max-width:95%}
+.intro{font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;color:#526864;margin-top:10px;max-width:440px}
+.agent{background:#eff5f3}
+.chip{font-size:14px;font-weight:520;padding:8px 12px;gap:7px;border-color:#d6e3de;border-radius:12px}
+.chip svg{color:#08785e}
+.chip:first-child{background:#d9faea;border-color:#b9edd7}
+.examples{margin:14px 0 20px}
+form{border-color:#b5cbc3;padding:9px 9px 9px 16px}
+small{margin-top:12px}
+.offer{font-size:14px}
+@media(max-width:900px){section{padding:16px}.thread.start{height:195px}.plan strong{font-size:28px}.plan div{flex-wrap:wrap}}
+@media(max-width:540px){
+nav header{font-size:18px;gap:6px}nav .logo{width:30px;height:30px}
+nav a{font-size:13px}nav button{font-size:12px;padding:7px;gap:4px}
+h1{font-size:27px}.badge{font-size:12px;padding:5px 8px}
+.thread.start{height:auto;min-height:162px}.thread .welcome{font-size:22px}
+.chip{font-size:14px;padding:7px 9px}.examples{gap:6px}
+.tabs button{font-size:14px;padding:7px;gap:5px}
+}
