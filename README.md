@@ -2,12 +2,42 @@
 
 [Try the interactive demo](https://telcopilot-kh-demo.azurecrust1.chatgpt.site) · [Local model experiment](evaluation/README.md)
 
-The public demo runs entirely in your browser using simulated decisions and fictional data. Try **Sjekk prisen**, confirm a switch, then choose **Test tilgang** and open **Sikkerhetslogg**. Reload to reset. Build it with `npm --prefix web run build -- --mode demo`. The default build uses the FastAPI backend.
+The public demo uses multilingual MiniLM directly in the browser to interpret questions about a fictional mobile account. Try **Sjekk prisen**, confirm a switch, then choose **Test tilgang** and open **Sikkerhetslogg**. Reload to reset. Build instructions follow below. The default build uses the FastAPI backend.
 
 A Norwegian telecom sandbox for exploring how much authority a customer service agent should have.
 All accounts, invoices and prices are fictional. Built with Codex.
 
-## Try the Norwegian demo
+## Browser AI demo
+
+The first question loads approximately 41 MB of model and runtime assets from the same site.
+ONNX Runtime Web runs a quantized 12-layer MiniLM encoder with a reduced Norwegian/English vocabulary.
+The app matches each message against 82 example embeddings by cosine similarity.
+Try “Hvorfor ble jeg belastet mer enn normalt?” or “Hvor mye pleier jeg å surfe?”.
+
+MiniLM selects a topic. Application code checks explicit constraints and renders answers from
+fictional data. It can override a model prediction, including for more data versus unlimited data.
+No free-form generation, external customer systems or multi-turn language memory are involved.
+Similarity thresholds are heuristic and can be wrong. Low confidence triggers local rules or
+clarification. **Reservemodus** indicates that inference failed and local rules took over.
+The public app keeps state in memory. It is a simulation, not a server authorization boundary.
+
+Build with Node 24 and Python 3.12 in a fresh environment. Use an external cache directory
+for pinned model downloads. The source weights and generated browser assets are excluded from Git.
+
+```sh
+npm --prefix web ci
+python -m pip install -r model/requirements.txt
+python model/prepare.py ../telco-model-cache
+node web/encoder.test.mjs
+npm --prefix web run build -- --mode demo
+python -m http.server 8000 --bind 127.0.0.1 --directory web/dist
+```
+
+The twelve regression examples check the combined model and application behavior.
+Some overlap with reference examples. They are not a measure of general accuracy.
+See [model attribution](model/NOTICE.txt). The Qwen experiment is separate.
+
+## Try the FastAPI demo
 
 On Windows, extract the entire ZIP, install Python 3.12 with the Python launcher and run
 `Start.cmd`. Open http://127.0.0.1:8000. The original packaged demo includes a compiled client. GitHub source archives require Node 24 for the build.
@@ -39,7 +69,7 @@ Compose uses fictional credentials and a persistent volume. For PostgreSQL tests
 4. Try “Hva gjelder for roaming i EU?” and check the cited policy ID.
    **Opprett sak** creates a local callback ticket only. Reloading starts a new account.
 
-## Where the model fits
+## Optional OpenAI routing in FastAPI
 
 Without a key the router uses Norwegian keywords. To exercise OpenAI, set OPENAI_API_KEY
 in the server environment and run uvicorn directly. OPENAI_MODEL overrides gpt-4.1-mini.
