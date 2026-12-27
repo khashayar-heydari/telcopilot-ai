@@ -60,10 +60,13 @@ function App(){
             <header><AudioLines className="logo" size={32}/> Mobilassistent</header>
             <div className={messages.length===1?"thread start":"thread"} ref={thread} aria-live="polite">
               {messages.map((m,i)=><div key={i} className={i===0 && messages.length===1?"welcome":m.mine?'mine':'agent'}>
-                {m.reply}{i===0 && messages.length===1 && <div className="intro">{account.mode==='Lokal AI-demo'?'Spør med egne ord om abonnement, databruk eller faktura. Jeg bruker MiniLM til å tolke spørsmålet ditt.':'Jeg kan forklare fakturaen og se om du kan spare penger.'}</div>}{m.source && <small>{m.source} · {m.result}</small>}
+                {m.reply}{i===0 && messages.length===1 && <div className="intro">{account.mode==='Lokal AI-demo'?'Spør om faktura og databruk, eller prøv «Jeg trenger minst 30 GB og har maks 400 kr».':'Jeg kan forklare fakturaen og se om du kan spare penger.'}</div>}{m.source && <small>{m.source} · {m.result}</small>}
               </div>)}
               {busy && <p>{account.mode==='Lokal AI-demo'?'Tolker meldingen … Første gang lastes språkmodellen inn.':'Behandler …'}</p>}
             </div>
+            {messages.at(-1)?.choices && <div className="flex gap-2 flex-wrap mt-3" role="group" aria-label="Svar på oppfølgingsspørsmål">
+              {messages.at(-1)?.choices?.map(choice=><button key={choice} className="chip" disabled={busy} onClick={()=>send(choice)}>{choice}</button>)}
+            </div>}
             {messages.at(-1)?.confirmTicket && <div className="offer">
               <b>Opprette en lokal demosak?</b>
               <div className="flex gap-2 mt-2">

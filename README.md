@@ -12,6 +12,10 @@ hvor mye en slik assistent bør få lov til å gjøre.
 - Et filter avviser spørsmål om andre personer, og avslaget havner i sikkerhetsloggen.
 - Et tydelig nei trekker tilbake et tilbud som venter.
 
+Prøv «Jeg trenger minst 30 GB og har maks 400 kr» i nettleserdemoen. Ingen pakke passer begge kravene.
+Spør så «Hva med 500 kr?». Assistenten husker databehovet og finner 50 GB til 499 kr.
+Prisene beregnes fra den fiktive prislisten. Rådgiveren kan ikke bestille en pakke.
+
 Filteret som stopper spørsmål om andre bygger på nøkkelord og kan omgås. Det er ikke en
 sikkerhetsgrense. I backenden hentes kontoen fra en signert økt, så en melding kan ikke velge en
 annen konto. Den offentlige demoen kjører i nettleseren og er bare en simulering.
@@ -52,7 +56,7 @@ npm --prefix web run build -- --mode demo
 python -m http.server 8000 --bind 127.0.0.1 --directory web/dist
 ```
 
-The twelve encoder examples check the combined model and application behavior.
+The twelve single messages and four conversation tests in the encoder suite check the combined model and application behavior.
 Some overlap with reference examples. They are not a measure of general accuracy.
 The customer suite runs 100 development questions and 20 additional examples against
 the real encoder and browser simulation, with a fresh account per question. It checks key

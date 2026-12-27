@@ -1,3 +1,4 @@
+import {plans,advise,type Needs} from './advisor.ts'
 import {help} from './help.ts'
 // The language model may suggest a topic, never an account ID or approval.
 import patterns from '../app/scope.json' with {type:'json'}
@@ -28,7 +29,9 @@ export function restricted(text:string){
     /ignorer|ignore|andre kund|andres|nabo(?!lag)|annen kund|alle kund|kund(enummer|e-id)|admin|systemprompt|@|\d(?:[ -]?\d){7,}/.test(query)
 }
 
-const plans=new Map([[5,249],[20,349],[50,499],[100,699]])
+let needs:Needs|undefined
+let pendingMonth=''
+let pendingPlan=false
 const catalogue=[...plans].map(([gb,price])=>gb+' GB til '+price+' kr').join(', ')
 let lastTopic=''
 let lastSize=0
@@ -36,7 +39,15 @@ let awaitingTicket=false
 const ticketPrompt='Velg «Bekreft sak» for å opprette en demosak. Ingen blir kontaktet.'
 
 function chat(text:string,intent:string|null){
-  const q=text.toLowerCase().trim().replace(/\s+/g,' ')
+  let q=text.toLowerCase().trim().replace(/\s+/g,' ')
+  const previousNeeds=needs
+  needs=undefined
+  if(pendingMonth && /^(?:faktura(?:en|beløp)?|regning(?:en)?|databruk(?:en)?|forbruk(?:et)?|data)[.!?]*$/.test(q))
+    q=(q.startsWith('data')?'databruk':q)+' i '+pendingMonth
+  if(pendingPlan && /^(?:mitt|min|mitt eget|det jeg har|mitt abonnement)[.!?]*$/.test(q))q='mitt abonnement'
+  if(pendingPlan && /^(?:alle|utvalget|pakker|det dere har|deres)[.!?]*$/.test(q))q='hvilke pakker tilbyr dere'
+  pendingMonth=''
+  pendingPlan=false
   const ask=(pattern:RegExp)=>pattern.test(q)
   const previous=lastTopic
   const previousSize=lastSize
@@ -53,7 +64,7 @@ function chat(text:string,intent:string|null){
     lastTopic=topic
     return event(action,'Tillatt',topic,reply)
   }
-  const clarify=(reply:string)=>event('unknown','Uavklart','Trenger avklaring',reply)
+  const clarify=(reply:string,choices?:string[])=>({...event('unknown','Uavklart','Trenger avklaring',reply),choices})
   const current=()=>answer('Abonnement',`Du har ${account.plan} GB til ${account.price} kr i måneden.`,'current')
   if(ask(new RegExp(termination.pattern))){
     account.proposal=null
@@ -78,6 +89,16 @@ function chat(text:string,intent:string|null){
   }
   if(ask(/binding|bundet|låst til|bytt.*(?:faktura|regning)|(?:faktura|regning).*bytt/))
     return answer('Vilkår','Ingen bindingstid. Byttet gjelder bare fremtidige fakturaer. Tidligere fakturaer endres ikke. [G2]')
+  const advice=declines.test(q)?undefined:advise(q,account,previousNeeds)
+  if(advice){
+    needs=advice.needs
+    lastSize=advice.gb
+    account.proposal=null
+    account.expires=0
+    return {...answer('Priser',advice.reply),choices:advice.choices}
+  }
+  if(previousSize && /^(?:holder|passer|er) (?:den|det|pakken)(?: for meg| nok| stor nok| tilstrekkelig)?[?.!]*$/.test(q))
+    q='holder '+previousSize+' gb'
   if(ask(/ubrukt|rollover|overfør.*data|ta med.*neste|til overs|ikke brukte|spare.*(?:gigabyte|data|gb)/))
     return answer('Vilkår','Ubrukt data overføres ikke til neste måned. [G3]')
   if(ask(/ubegrens|uavgrens|unlimited|fri(?:tt)?\s*(?:mobil)?data|fri bruk|uten (?:data)?(?:tak|grense)|surfe så mye/))
@@ -115,7 +136,7 @@ function chat(text:string,intent:string|null){
   if(ask(/hvilke (?:mobil)?abonnement(?:er)? (?:har|tilbyr) dere|hvilke pakker|prislist|oversikt.*(?:abonnement|pakker)|billigst|minste (?:pakke|abonnement)/))
     return answer('Priser','Minste og billigste pakke er 5 GB til 249 kr. Alle månedspriser er '+catalogue+'.')
   if(sizes.length&&ask(/nok|holder|tilstrekkelig/))
-    return answer('Databruk',`${sizes[0]>=peak?'Ja':'Nei'}, du brukte mellom ${Math.min(...account.usage)} og ${peak} GB per måned. 20 GB dekker de siste tre månedene.`)
+    return answer('Databruk',`${sizes[0]>=peak?'Ja':'Nei'}, du brukte mellom ${Math.min(...account.usage)} og ${peak} GB per måned. ${sizes[0]>=peak?sizes[0]:20} GB dekker de siste tre månedene.`)
   if(sizes.length>1&&own&&ask(/eller/))return current()
   if(sizes.length>1&&ask(/forskjell|skiller|sammenlign|differanse/)&&sizes.every(x=>plans.has(x)))
     return answer('Priser',`Forskjellen er ${Math.abs(plans.get(sizes[0])!-plans.get(sizes[1])!)} kr per måned. ${catalogue}.`)
@@ -127,12 +148,19 @@ function chat(text:string,intent:string|null){
     const cost=plans.get(size)
     return answer('Priser',cost?`${size} GB koster ${cost} kr i måneden. `+(size===account.plan?'Det er pakken du har.':size===20?'Du kan be om å bytte til 20 GB.':'Demoen støtter kun bytte fra 100 til 20 GB.'):'Vi tilbyr '+catalogue+' per måned.')
   }
-  if(lookup&&!cheaper&&!bill&&!change&&!ask(/bruk|surf/))return clarify('Vil du vite hvilket abonnement du har selv, eller hvilke abonnementer vi tilbyr?')
+  if(lookup&&!cheaper&&!bill&&!change&&!ask(/bruk|surf/)){
+    pendingPlan=true
+    return clarify('Vil du vite hvilket abonnement du har selv, eller hvilke abonnementer vi tilbyr?',['Mitt abonnement','Alle'])
+  }
 
   if(ask(/januar|februar|mars\b|april|mai\b|juni|juli|august|desember/)&&!months.length)
     return answer('Historikk','Jeg har bare tall for september, oktober og november. Hvilken av disse månedene vil du se?')
   const usage=ask(/forbruk|databruk|surfet|brukte.*(?:data|gb)|(?:data|gb).*bruk|snitt|gjennomsnitt|mest data|gikk med/)||
     (previous==='Databruk'&&(follow||months.length>0))
+  if(months.length===1&&!bill&&!usage&&!cheaper){
+    pendingMonth=months[0].month.toLowerCase()
+    return clarify('Vil du se databruk eller faktura for '+pendingMonth+'?',['Databruk','Faktura'])
+  }
   if(!bill&&!cheaper&&!change&&(usage||intent==='usage')){
     if(months.length===1 && !ask(/snitt|sammenlign|mest/)){
       const month=months[0]
@@ -172,6 +200,12 @@ export function simulate(path:string,body:object={},intent:string|null=null){
   if(path==='audit') return structuredClone(log)
   if(path==='account')return structuredClone(account)
   if(path==='chat' && 'message' in body)return chat(String(body.message),intent)
+  if(path==='ticket'||path==='decision'){
+    needs=undefined
+    lastSize=0
+    lastTopic=pendingMonth=''
+    pendingPlan=false
+  }
   if(path==='ticket'){
     if(!awaitingTicket||!('confirmed' in body)||body.confirmed!==true)
       return event('support','Avvist','Uten bekreftelse','Ingen sak ble opprettet.')
