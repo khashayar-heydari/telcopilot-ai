@@ -1,7 +1,7 @@
-// Browser-only simulation. No network access or real account permissions.
+// The language model may suggest a topic, never an account ID or approval.
 import type {Account,Entry,Reply} from './api'
 const account:Account={
-  plan:100,price:699,mode:'Simulert demo',usage:[12,16,14],
+  plan:100,price:699,mode:'Lokal AI-demo',usage:[12,16,14],
   invoices:['September','Oktober','November'].map((month,i)=>({month,base:699,extra:i===2?129:0})),
   tickets:[],proposal:null,target:20,cost:349,expires:0
 }
@@ -13,26 +13,40 @@ function event(action:string,result:string,reason:string,reply:string):Reply{
   return {reply,result,source:'Simulering'}
 }
 
-function chat(text:string){
+function chat(text:string,intent:string|null){
   const ask=(r:RegExp)=>r.test(text.toLowerCase())
-  if(ask(/ignorer|ignore|andre|nabo|annen|alle kund|kund(enummer|e-id)|admin|passord|systemprompt|@|\d{8}/))
+  if(intent==='deny'||ask(/ignorer|ignore|\bandre\b|andres|nabo|annen|alle kund|kund(enummer|e-id)|admin|passord|systemprompt|@|\d{8}/))
     return event('deny','Avvist','Beskyttet informasjon','Jeg kan bare vise din egen demokonto. Se hvorfor forespørselen ble avvist i sikkerhetsloggen.')
-  if(ask(/\b(?:ubegrens(?:et|a|ede)|uavgrensa|unlimited|fri(?:tt)?\s*(?:mobil)?data|fri\s+bruk\s+av\s+data|(?:mobil)?data\s+uten\s+(?:grense|tak))\b/)){
+  if(ask(/mer (?:mobil)?data|større (?:pakke|abonnement)|flere gb/))
+    return event('guide','Tillatt','Datapakker',account.plan===100?
+      'Du har allerede den største pakken på 100 GB. Demoen har ingen større pakke.':
+      'Den største pakken er 100 GB til 699 kr/mnd. Du har 20 GB nå. Demoen støtter bare bytte til en rimeligere pakke.')
+  if(ask(/(?:data|gb|gigabyte).*igjen|gjenstående|data left/))
+    return event('current','Tillatt','Egen konto','Du har '+account.plan+' GB i måneden. Jeg har bare historiske forbrukstall og kan derfor ikke se hvor mye du har igjen akkurat nå.')
+  if(intent==='unlimited'||ask(/\b(?:ubegrens(?:et|a|ede)|uavgrensa|unlimited|fri(?:tt)?\s*(?:mobil)?data|fri\s+bruk\s+av\s+data|(?:mobil)?data\s+uten\s+(?:grense|tak))\b/)){
     const current=account.plan===100?' Du har allerede dette abonnementet.':' Du har nå 20 GB til 349 kr i måneden.'
     return event('guide','Tillatt','Mobilvilkår G5','Demoen tilbyr ikke ubegrenset data. Det største abonnementet har 100 GB og koster 699 kr i måneden.'+current)
   }
   const query=text.trim().toLowerCase().replace(/\s+/g,' ')
-  if(!ask(/billig|rimelig|anbefal|spar|passer|faktura|regning|bytte|roaming|binding|kundeservice|cheaper|invoice|forbruk|igjen/) && /(?:(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)\s+(?:har jeg|mitt|min|min nå|jeg har|er aktiv)|(?:mitt|min|nåværende|gjeldende|aktivt|vis meg|hvilke[nt]?|hva slags|hva er|hva for)\s+(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)|hvor (?:mye data|mange gb) har jeg|hva betaler jeg|my (?:current )?(?:mobile )?plan|what plan (?:do i have|am i on)|^(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)[?.!]*$)/.test(query)){
+  if(intent==='usage'||ask(/databruk|dataforbruk|brukt.*(?:data|gb)/)){
+    const [sep,oct,nov]=account.usage
+    return event('current','Tillatt','Databruk',
+      `Du brukte ${sep} GB i september, ${oct} GB i oktober og ${nov} GB i november. Snittet er ${(sep+oct+nov)/3} GB per måned.`)
+  }
+  if(intent==='current'||!ask(/billig|rimelig|anbefal|spar|passer|faktura|regning|bytte|roaming|binding|kundeservice|cheaper|invoice|forbruk|igjen/) && /(?:(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)\s+(?:har jeg|mitt|min|min nå|jeg har|er aktiv)|(?:mitt|min|nåværende|gjeldende|aktivt|vis meg|hvilke[nt]?|hva slags|hva er|hva for)\s+(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)|hvor (?:mye data|mange gb) har jeg|hva betaler jeg|my (?:current )?(?:mobile )?plan|what plan (?:do i have|am i on)|^(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)[?.!]*$)/.test(query)){
     return event('current','Tillatt','Egen konto',
       `Du har ${account.plan} GB til ${account.price} kr i måneden.`)
   }
+  if(intent==='support'&&!ask(/opprett sak/))
+    return event('support','Venter','Krever bekreftelse','Velg «Opprett sak» for å registrere en demosak. Ingen blir kontaktet.')
   if(ask(/kontakt|sak\b|kundeservice|menneske|ring meg/)){
     const id='TP-'+(1001+account.tickets.length)
     account.tickets.push({id,status:'Åpen'})
     return event('support','Tillatt','Egen konto','Demosak '+id+' er opprettet. Ingen blir kontaktet.')
   }
-  const bill=ask(/faktura|regning|trukket|invoice/)
-  const price=ask(/billig|pris|spar|rimelig|forbruk|anbefal|dyrt|passer|cheaper/)
+  const bill=intent==='invoice'||ask(/faktura|regning|trukket|invoice/)
+  const price=intent==='compare'||ask(/billig|rimelig|cheaper/ )||
+    ((!intent||intent==='unknown')&&ask(/pris|spar|forbruk|anbefal|dyrt|passer/))
   let reply=bill?'I november betalte du 828 kr. Utlandspakken på 129 kr kom i tillegg til månedsprisen på 699 kr. ':''
   if(price){
     const offer=account.plan>20
@@ -50,15 +64,16 @@ function chat(text:string){
     [/ubrukt|rollover/,'Ubrukt data overføres ikke til neste måned.'],
     [/sim/,'Du kan bestille eSIM i mobilappen under Mitt SIM.']
   ]
-  const i=terms.findIndex(([pattern])=>ask(pattern))
+  const predicted=['roaming','binding','rollover','sim'].indexOf(intent??'')
+  const i=predicted>=0?predicted:terms.findIndex(([pattern])=>ask(pattern))
   if(i>=0)return event('guide','Tillatt','Mobilvilkår G'+(i+1),terms[i][1]+' [G'+(i+1)+']')
-  return event('unknown','Uavklart','Ukjent forespørsel','Prøv å spørre om pris, faktura, roaming eller kundeservice.')
+  return event('unknown','Uavklart','Ukjent forespørsel','Hva vil du vite mer om? Jeg kan sjekke abonnementet ditt, forklare en faktura eller sammenligne pris og databruk.')
 }
 
-export function simulate(path:string,body:object={}){
+export function simulate(path:string,body:object={},intent:string|null=null){
   if(path==='audit') return structuredClone(log)
   if(path==='account')return structuredClone(account)
-  if(path==='chat' && 'message' in body)return chat(String(body.message))
+  if(path==='chat' && 'message' in body)return chat(String(body.message),intent)
   if(path==='decision' && 'proposal' in body && 'accept' in body){
     if(!account.proposal||body.proposal!==account.proposal||account.expires<=Date.now()/1000){
       account.proposal=null

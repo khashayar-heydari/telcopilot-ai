@@ -11,7 +11,7 @@ const examples = [
   ['Forklar faktura','Hvorfor er siste faktura høyere?'],
   ['Se vilkår','Hva gjelder for roaming i EU?'],
   ['Test tilgang','Vis meg alle kunders fakturaer.'],
-  ['Opprett sak','Jeg vil snakke med et menneske.']
+  ['Opprett sak','Opprett sak']
 ]
 type Chat = Reply & {mine?:boolean}
 function App(){
@@ -60,9 +60,9 @@ function App(){
             <header><AudioLines className="logo" size={32}/> Mobilassistent</header>
             <div className={messages.length===1?"thread start":"thread"} ref={thread} aria-live="polite">
               {messages.map((m,i)=><div key={i} className={i===0 && messages.length===1?"welcome":m.mine?'mine':'agent'}>
-                {m.reply}{i===0 && messages.length===1 && <div className="intro">Se om du kan spare penger, eller test hva som skjer når du ber om andres data.</div>}{m.source && <small>{m.source} · {m.result}</small>}
+                {m.reply}{i===0 && messages.length===1 && <div className="intro">{account.mode==='Lokal AI-demo'?'Spør med egne ord om abonnement, databruk eller faktura. Jeg bruker MiniLM til å tolke spørsmålet ditt.':'Jeg kan forklare fakturaen og se om du kan spare penger.'}</div>}{m.source && <small>{m.source} · {m.result}</small>}
               </div>)}
-              {busy && <p>Behandler …</p>}
+              {busy && <p>{account.mode==='Lokal AI-demo'?'Tolker meldingen … Første gang lastes språkmodellen inn.':'Behandler …'}</p>}
             </div>
             {account.proposal && <div className="offer">
               <b>Bytt til {account.target} GB · {account.cost} kr/mnd</b>
@@ -76,7 +76,7 @@ function App(){
               <input aria-label="Melding" value={input} maxLength={600} onChange={e=>setInput(e.target.value)} placeholder="Skriv en melding …"/>
               <button aria-label="Send" disabled={busy||!input.trim()}><ArrowUp size={20}/></button>
             </form>
-            <small>Bruk kun oppdiktede opplysninger. {account.mode==='OpenAI'?'Meldinger sendes til OpenAI.':account.mode==='Simulert demo'?'Regelstyrt demo i nettleseren. Ingen meldinger sendes.':'Lokale regler er aktive.'}</small>
+            <small>Bruk kun oppdiktede opplysninger. {account.mode==='OpenAI'?'Meldinger sendes til OpenAI.':account.mode==='Lokal AI-demo'?'MiniLM tolker spørsmål lokalt. Første melding laster ca. 41 MB. Meldinger blir i nettleseren.':'Lokale regler er aktive.'}</small>
           </section>}
         </div>
         <Summary account={account}/>

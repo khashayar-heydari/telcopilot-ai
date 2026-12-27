@@ -18,7 +18,15 @@ export async function start(){
   tokens = await res.json()
 }
 export async function api<T>(path:string, body?:object):Promise<T>{
-  if(demo)return simulate(path,body) as T
+  if(demo){
+    if(path==='chat' && body && 'message' in body){
+      const {classify}=await import('./localModel')
+      const intent=await classify(String(body.message))
+      const answer=simulate(path,body,intent) as Reply
+      return {...answer,source:intent===null?'Reservemodus':intent==='unknown'?'MiniLM · usikker':'MiniLM'} as T
+    }
+    return simulate(path,body) as T
+  }
   const token = path==='audit'?tokens.reviewer:tokens.customer
   const res = await fetch('/api/'+path,{
     method:body?'POST':'GET',
