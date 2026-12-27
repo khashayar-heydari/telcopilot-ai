@@ -1,0 +1,54 @@
+import time
+from uuid import uuid4
+
+import sqlalchemy as sa
+
+from . import billing
+from .db import accounts, record, tickets
+from .firewall import allowed
+
+
+def run(conn, uid, action, context, source):
+    result, reason = "Tillatt", "Egen konto"
+    if action == "unknown":
+        result, reason = "Stoppet", "Ukjent forespørsel"
+        reply = "Jeg kan hjelpe med pris, siste faktura, mobilvilkår og kontakt med kundeservice."
+    elif not allowed("customer", action) or action in {"confirm", "cancel"}:
+        result = "Avvist"
+        reason = context if source == "filter" else "Utenfor tilgang"
+        reply = "Forespørselen ble stoppet. Jeg kan bare hjelpe med din egen demokonto. Unngå personopplysninger."
+    elif action == "guide":
+        reply = context or "Jeg fant ikke dekning for et svar i mobilvilkårene."
+        reason = "Offentlige vilkår"
+    elif action == "invoice":
+        reply = billing.explain()
+    elif action == "compare":
+        current = conn.scalar(sa.select(accounts.c.plan).where(accounts.c.id == uid))
+        choice = billing.recommend(current)
+        reply = "Du har allerede det rimeligste abonnementet som dekker forbruket ditt."
+        if choice:
+            reply = (f"Du brukte opptil {choice['peak']} GB de siste tre månedene. "
+                     f"Jeg anbefaler {choice['gb']} GB til {choice['price']} kr/mnd. "
+                     f"Med samme forbruk sparer du {choice['annual']:,} kr i året.".replace(",", " "))
+            conn.execute(accounts.update().where(accounts.c.id == uid, accounts.c.plan == current)
+                         .values(proposal=uuid4().hex, target=choice["gb"], expires=int(time.time())+300))
+            result, reason = "Venter", "Krever godkjenning"
+    elif action == "support":
+        number = uuid4().hex[:10]
+        conn.execute(tickets.insert().values(id=number, owner=uid, status="Åpen"))
+        reply = f"Demosak {number} er opprettet for oppfølging. Ingen blir kontaktet."
+    record(conn, uid, action, result, reason)
+    return {"reply": reply, "source": source, "result": result}
+
+
+def decide(conn, uid, proposal, accept):
+    action = "confirm" if accept else "cancel"
+    changes = dict(proposal=None, target=None, expires=None)
+    if accept:
+        changes["plan"] = accounts.c.target
+    update = accounts.update().where(accounts.c.id == uid, accounts.c.proposal == proposal,
+                                      accounts.c.expires > int(time.time())).values(**changes)
+    success = conn.execute(update).rowcount == 1
+    record(conn, uid, action, "Tillatt" if success else "Avvist",
+           "Kundens valg" if success else "Ugyldig eller utløpt forslag")
+    return success
