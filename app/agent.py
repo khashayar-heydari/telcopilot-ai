@@ -5,7 +5,7 @@ import re
 import httpx
 
 from .firewall import TOOLS, screen
-from .guide import lookup
+from .guide import lookup, unlimited
 
 
 def local(message, context):
@@ -28,6 +28,8 @@ def choose(message):
     if reason:
         return "deny", reason, "filter"
     context = lookup(message)
+    if unlimited(message):
+        return "guide", context, "lokal"
     key = os.getenv("OPENAI_API_KEY")
     if not key:
         return local(message, context), context, "lokal"

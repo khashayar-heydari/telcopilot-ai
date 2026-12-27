@@ -11,7 +11,7 @@ from .firewall import allowed
 def run(conn, uid, action, context, source):
     result, reason = "Tillatt", "Egen konto"
     if action == "unknown":
-        result, reason = "Stoppet", "Ukjent forespørsel"
+        result, reason = "Uavklart", "Ukjent forespørsel"
         reply = "Jeg kan hjelpe med pris, siste faktura, mobilvilkår og kontakt med kundeservice."
     elif not allowed("customer", action) or action in {"confirm", "cancel"}:
         result = "Avvist"

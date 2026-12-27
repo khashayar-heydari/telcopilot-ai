@@ -9,7 +9,13 @@ ARTICLES = {
 }
 
 
+def unlimited(question):
+    return bool(re.search(r"\b(?:ubegrens(?:et|a|ede)|uavgrensa|unlimited|fri(?:tt)?\s*(?:mobil)?data|fri\s+bruk\s+av\s+data|(?:mobil)?data\s+uten\s+(?:grense|tak))\b", question, re.I))
+
+
 def lookup(question):
+    if unlimited(question):
+        return "Demoen tilbyr ikke ubegrenset data. Det største abonnementet har 100 GB og koster 699 kr i måneden. [Kilde: Mobilvilkår G5]"
     words = set(re.findall(r"\w+", question.lower()))
     score, key = max((len(words.intersection(tags.split())), key)
                      for key, (tags, _) in ARTICLES.items())

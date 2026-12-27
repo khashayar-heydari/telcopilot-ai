@@ -23,7 +23,7 @@ small,p{color:#586c7a;font-size:13px}
 small{display:block;margin-top:8px;font-size:12px}
 .badge,.offer{background:#dcf6ef;color:#096152;border-radius:20px;font-size:13px;padding:6px 12px;font-weight:600}
 .Avvist,.Stoppet{background:#ffeded;color:#a52323}
-.Venter{background:#fff1ce;color:#955405}
+.Venter,.Uavklart{background:#fff1ce;color:#955405}
 .thread{height:285px;overflow:auto;padding-right:6px;margin-top:15px;border-top:1px solid #eef2f5}
 .thread>div{padding:13px 16px;margin:15px 0;max-width:87%;width:fit-content;border-radius:16px 16px 16px 3px;overflow-wrap:anywhere}
 .agent{background:#eff4f7}

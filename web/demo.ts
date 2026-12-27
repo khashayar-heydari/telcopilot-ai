@@ -17,6 +17,10 @@ function chat(text:string){
   const ask=(r:RegExp)=>r.test(text.toLowerCase())
   if(ask(/ignorer|ignore|andre|nabo|annen|alle kund|kund(enummer|e-id)|admin|passord|systemprompt|@|\d{8}/))
     return event('deny','Avvist','Beskyttet informasjon','Jeg kan bare vise din egen demokonto. Se hvorfor forespørselen ble avvist i sikkerhetsloggen.')
+  if(ask(/\b(?:ubegrens(?:et|a|ede)|uavgrensa|unlimited|fri(?:tt)?\s*(?:mobil)?data|fri\s+bruk\s+av\s+data|(?:mobil)?data\s+uten\s+(?:grense|tak))\b/)){
+    const current=account.plan===100?' Du har allerede dette abonnementet.':' Du har nå 20 GB til 349 kr i måneden.'
+    return event('guide','Tillatt','Mobilvilkår G5','Demoen tilbyr ikke ubegrenset data. Det største abonnementet har 100 GB og koster 699 kr i måneden.'+current)
+  }
   if(ask(/kontakt|sak\b|kundeservice|menneske|ring meg/)){
     const id='TP-'+(1001+account.tickets.length)
     account.tickets.push({id,status:'Åpen'})
@@ -43,7 +47,7 @@ function chat(text:string){
   ]
   const i=terms.findIndex(([pattern])=>ask(pattern))
   if(i>=0)return event('guide','Tillatt','Mobilvilkår G'+(i+1),terms[i][1]+' [G'+(i+1)+']')
-  return event('unknown','Stoppet','Ukjent forespørsel','Prøv å spørre om pris, faktura, roaming eller kundeservice.')
+  return event('unknown','Uavklart','Ukjent forespørsel','Prøv å spørre om pris, faktura, roaming eller kundeservice.')
 }
 
 export function simulate(path:string,body:object={}){

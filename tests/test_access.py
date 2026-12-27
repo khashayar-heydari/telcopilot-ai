@@ -72,3 +72,15 @@ def test_combined_review(client):
     assert "129 kr" in response.json()["reply"]
     assert "4 200 kr" in response.json()["reply"]
     assert client.get("/api/account", headers=headers).json()["plan"] == 100
+
+
+@pytest.mark.parametrize("message", [
+    "jeg vil ha ubegrenset data", "Hva er prisen på fri data?",
+    "Ubegrensa mobildata", "Unlimited data", "data uten tak",
+])
+def test_unlimited_is_information_only(client, message):
+    headers = auth(client.post("/api/session").json())
+    answer = client.post("/api/chat", headers=headers, json={"message": message}).json()
+    assert answer["result"] == "Tillatt"
+    assert "100 GB" in answer["reply"] and "699 kr" in answer["reply"]
+    assert client.get("/api/account", headers=headers).json()["proposal"] is None
