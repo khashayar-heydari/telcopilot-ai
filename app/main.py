@@ -82,6 +82,8 @@ class Message(BaseModel):
 @app.post("/api/chat")
 def chat(body: Message, uid=Depends(customer)):
     choice = agent.choose(body.message)
+    if choice[0] in {"compare", "review"} and not agent.wants_comparison(body.message):
+        choice = ("invoice" if choice[0] == "review" else "unknown", "", choice[2])
     with db.engine.begin() as conn:
         return service.run(conn, uid, *choice)
 

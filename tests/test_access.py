@@ -105,3 +105,19 @@ def test_current_plan_tracks_only_confirmed_changes(client):
     assert client.post("/api/decision", headers=headers,
                        json={"proposal": proposal, "accept": True}).status_code == 200
     assert ask("hvilken abonnement har jeg") == "Du har 20 GB til 349 kr i måneden."
+
+
+def test_typo_cancels_pending_offer(client, monkeypatch):
+    headers = auth(client.post("/api/session").json())
+
+    def ask(message):
+        return client.post("/api/chat", headers=headers, json={"message": message}).json()
+
+    assert ask("Billigere?")["result"] == "Venter"
+    proposal = client.get("/api/account", headers=headers).json()["proposal"]
+    assert ask("sjekk abbonementet til markus")["result"] == "Avvist"
+    assert client.post("/api/decision", headers=headers,
+                       json={"proposal": proposal, "accept": True}).status_code == 409
+    monkeypatch.setattr("app.agent.choose", lambda _: ("compare", "", "model"))
+    assert ask("sjekk opplysningene")["result"] == "Uavklart"
+    assert client.get("/api/account", headers=headers).json()["proposal"] is None

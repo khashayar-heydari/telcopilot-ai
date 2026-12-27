@@ -14,6 +14,8 @@ def run(conn, uid, action, context, source):
         result, reason = "Uavklart", "Ukjent forespørsel"
         reply = "Jeg kan hjelpe med pris, siste faktura, mobilvilkår og kontakt med kundeservice."
     elif not allowed("customer", action) or action in {"confirm", "cancel"}:
+        conn.execute(accounts.update().where(accounts.c.id == uid)
+                     .values(proposal=None, target=None, expires=None))
         result = "Avvist"
         reason = context if source == "filter" else "Utenfor tilgang"
         reply = "Forespørselen ble stoppet. Jeg kan bare hjelpe med din egen demokonto. Unngå personopplysninger."

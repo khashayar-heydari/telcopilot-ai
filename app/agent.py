@@ -23,12 +23,18 @@ def local(message, context):
     return "guide" if context else "unknown"
 
 
+def wants_comparison(message):
+    return bool(re.search(
+        r"billig|rimelig|cheaper|spar[e ]|anbefal|sammenlign|dyrt|betale mindre|kutte|"
+        r"redusere|lavere pris|save money|cut.*cost", message, re.I))
+
+
 def asks_current_plan(message):
     query = " ".join(message.lower().split())
     if re.search(r"billig|rimelig|anbefal|spar|passer|faktura|regning|bytte|roaming|binding|kundeservice|cheaper|invoice|forbruk|igjen", query):
         return False
     return bool(re.search(
-        r"(?:(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)\s+(?:har jeg|mitt|min|min nå|jeg har|er aktiv)|(?:mitt|min|nåværende|gjeldende|aktivt|vis meg|hvilke[nt]?|hva slags|hva er|hva for)\s+(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)|hvor (?:mye data|mange gb) har jeg|hva betaler jeg|my (?:current )?(?:mobile )?plan|what plan (?:do i have|am i on)|^(?:(?:mobil)?abonn?e?ment(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)[?.!]*$)", query
+        r"(?:(?:(?:mobil)?ab+on+e?m+ent(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)\s+(?:har jeg|mitt|min|min nå|jeg har|er aktiv)|(?:mitt|min|nåværende|gjeldende|aktivt|vis meg|hvilke[nt]?|hva slags|hva er|hva for)\s+(?:(?:mobil)?ab+on+e?m+ent(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)|hvor (?:mye data|mange gb) har jeg|hva betaler jeg|my (?:current )?(?:mobile )?plan|what plan (?:do i have|am i on)|^(?:(?:mobil)?ab+on+e?m+ent(?:et)?|mobilpakke[n]?|mobilplan(?:en)?)[?.!]*$)", query
     ))
 
 

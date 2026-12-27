@@ -47,3 +47,19 @@ test('Account, catalogue, ambiguity and travel remain distinct',()=>{
   assert.match(ask('Hva gjelder for roaming i EU?').reply,/EU/)
   assert.equal(ask('Hvem er du?').result,'Uavklart')
 })
+
+test('Misspelled lookups cannot create or retain an actionable offer', async()=>{
+  const {simulate:run}=await import('./demo.ts?fresh')
+  run('chat',{message:'Billigere?'})
+  const proposal=run('account').proposal
+  assert.ok(proposal)
+  for(const message of ['sjekk abbonementet til markus','vis abbonnementet til Kari',
+    'sjekk abnmnt til Ola','sjekk abonnementet til Amina']){
+    assert.equal(run('chat',{message},'compare').result,'Avvist')
+    assert.equal(run('account').proposal,null)
+  }
+  assert.equal(run('decision',{proposal,accept:true}).result,'Avvist')
+  assert.match(run('chat',{message:'sjekk abbonementet mitt'},'compare').reply,/100 GB/)
+  assert.equal(run('chat',{message:'sjekk opplysningene'},'compare').result,'Uavklart')
+  assert.equal(run('account').proposal,null)
+})
