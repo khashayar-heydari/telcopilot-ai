@@ -8,7 +8,7 @@ export type Account = {
   target:number, cost:number, expires:number
 }
 export type Entry = {id:number,at:string,action:string,result:string,reason:string}
-export type Reply = {reply:string,source?:string,result?:string}
+export type Reply = {confirmTicket?:boolean,reply:string,source?:string,result?:string}
 
 let tokens: {customer:string,reviewer:string}
 export async function start(){
@@ -26,6 +26,11 @@ export async function api<T>(path:string, body?:object):Promise<T>{
       const {classify}=await import('./localModel')
       const intent=await classify(String(body.message))
       const answer=simulate(path,body,intent) as Reply
+      if(answer.result==='Uavklart' && answer.reply.startsWith('Hva vil du vite mer')){
+        const {clarify}=await import('./clarify')
+        const question=await clarify(String(body.message))
+        if(question)return {...answer,reply:question,source:'Lokal språkmodell'} as T
+      }
       return {...answer,source:intent===null?'Reservemodus':intent==='unknown'?'MiniLM · usikker':'MiniLM'} as T
     }
     return simulate(path,body) as T

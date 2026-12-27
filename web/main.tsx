@@ -29,12 +29,12 @@ function App(){
   }
   useEffect(()=>{start().then(refresh).catch(e=>setError(e.message))},[])
   useEffect(()=>{if(thread.current)thread.current.scrollTop=thread.current.scrollHeight},[messages,audit,busy])
-  async function send(message:string,accept?:boolean){
+  async function send(message:string,accept?:boolean, ticket=false){
     if(!message.trim()||busy)return
-    setBusy(true);setError('');if(accept===undefined && message===input)setInput('')
+    setBusy(true);setError('');if(accept===undefined && !ticket && message===input)setInput('')
     setMessages(m=>[...m,{reply:message,mine:true}])
     try{
-      const answer=accept===undefined?await api<Reply>('chat',{message}):
+      const answer=ticket?await api<Reply>('ticket',{confirmed:true}):accept===undefined?await api<Reply>('chat',{message}):
         await api<Reply>('decision',{proposal:account?.proposal,accept})
       setMessages(m=>[...m,answer])
     }catch(e){setError((e as Error).message)}
@@ -64,7 +64,14 @@ function App(){
               </div>)}
               {busy && <p>{account.mode==='Lokal AI-demo'?'Tolker meldingen … Første gang lastes språkmodellen inn.':'Behandler …'}</p>}
             </div>
-            {account.proposal && <div className="offer">
+            {messages.at(-1)?.confirmTicket && <div className="offer">
+              <b>Opprette en lokal demosak?</b>
+              <div className="flex gap-2 mt-2">
+                <button disabled={busy} onClick={()=>send('Bekreft sak',undefined,true)}>Bekreft sak</button>
+                <button disabled={busy} onClick={()=>send('Avbryt sak')}>Avbryt sak</button>
+              </div>
+            </div>}
+            {account.proposal && !messages.at(-1)?.confirmTicket && <div className="offer">
               <b>Bytt til {account.target} GB · {account.cost} kr/mnd</b>
               <p>Gyldig til {new Date(account.expires*1000).toLocaleTimeString('nb-NO')}</p>
               <div className="flex gap-2 mt-2">{[true,false].map(v=><button key={String(v)} disabled={busy}

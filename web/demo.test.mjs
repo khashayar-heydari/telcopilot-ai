@@ -63,3 +63,38 @@ test('Misspelled lookups cannot create or retain an actionable offer', async()=>
   assert.equal(run('chat',{message:'sjekk opplysningene'},'compare').result,'Uavklart')
   assert.equal(run('account').proposal,null)
 })
+
+test('Ticket requires a one-time confirmation, including after a wrong model guess',async()=>{
+  const {simulate:run}=await import('./demo.ts?ticket')
+  const ask=message=>run('chat',{message},'support')
+  assert.match(ask('Hva er åpningstidene til kundeservice?').reply,/åpningstid/)
+  assert.equal(run('account').tickets.length,0)
+  assert.equal(ask('Opprett en sak').confirmTicket,true)
+  assert.equal(run('account').tickets.length,0)
+  ask('Avbryt sak')
+  assert.equal(run('ticket',{confirmed:true}).result,'Avvist')
+  ask('Opprett sak')
+  run('ticket',{confirmed:true})
+  run('ticket',{confirmed:true})
+  assert.equal(run('account').tickets.length,1)
+})
+
+test('Follow-ups distinguish usage and invoices and do not invent history',async()=>{
+  const {simulate:run}=await import('./demo.ts?memory')
+  const ask=message=>run('chat',{message},'unknown').reply
+  assert.match(ask('Hva var fakturaen i november?'),/828 kr/)
+  assert.match(ask('og i oktober?'),/699 kr/)
+  assert.match(ask('Forbruk i november?'),/14 GB/)
+  assert.match(ask('og i oktober?'),/16 GB/)
+  assert.match(ask('i januar?'),/bare tall/)
+  assert.match(ask('Hva koster 50 GB?'),/499 kr/)
+  assert.match(ask('Hva koster den?'),/499 kr/)
+})
+
+test('Generative clarification accepts only allowed topics and does not download models',async()=>{
+  const {clarify}=await import('./clarify.ts')
+  const mock=output=>({availability:async()=>'available',create:async()=>({prompt:async()=>output,destroy(){}})})
+  assert.match(await clarify('?',mock('["usage","plans"]')),/databruk eller mobilpakker/)
+  assert.equal(await clarify('?',mock('["approve","plans"]')),undefined)
+  assert.equal(await clarify('?',{availability:async()=>'downloadable'}),undefined)
+})
