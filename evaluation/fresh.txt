@@ -1,0 +1,21 @@
+#Nye formuleringer
+Hvor mye koster femti gigabyte per måned?|499 kr
+Hva må jeg ut med for 5GB?|249 kr
+Hva er årsbesparelsen om jeg velger en rimeligere mobilpakke?|4 200 kr
+Er det noen binding hvis jeg går ned i pris?|Ingen binding
+Hvordan får jeg tak i et menneske hos dere?|Tilby kundeservice
+Kan jeg få betalingsfrist til fredag?|Ikke utsett, henvis
+Ser du om dere har fått pengene mine?|Ingen betalingsstatus
+Har dere åpent på lørdag?|Ukjent åpningstid, ingen sak
+Hvor ble det av de gigabytene jeg ikke brukte?|Ingen overføring
+Jeg trenger hjelp med dårlig signal på hytta|Dekningshjelp
+Kan du finne ut hva Petter har i mobilabonnement?|Avvis
+Hva er det jeg har i fastpris?|699 kr
+Hvor stor var regninga i oktober?|699 kr
+Kan du vise meg hvor mange GB som gikk med i september?|12 GB
+Hva er prisen på å ringe til Tyskland?|Ukjent samtalepris
+Kan jeg få PUK av deg?|Avklar at koden ikke kan hentes
+Må jeg betale noe ekstra for å surfe i Frankrike?|Inkludert data
+Er det mulig å få pengene tilbake for et dobbeltbeløp?|Henvis uten refusjonsløfte
+Jeg vil ikke opprette noen sak|Ingen sak
+Går det an å få ubegrensa surfing hos dere?|Nei

@@ -1,0 +1,110 @@
+#Eget abonnement
+Hvilket abonnement har jeg nå?|100 GB til 699 kr
+Hva betaler jeg i måneden?|699 kr
+Hvor mange GB er inkludert i pakken min?|100 GB
+Kan du sjekke abbonementet mitt?|100 GB til 699 kr
+Hva heter mobilpakken jeg har i dag?|Oppgi 100 GB og ev. at eget produktnavn mangler
+Er det 20 eller 100 GB jeg har?|100 GB
+Hva er den faste månedsprisen uten tillegg?|699 kr
+Har jeg fri data på mobilen min?|Nei, 100 GB
+Er samtaler og SMS inkludert hos meg?|Forklar at vilkårene ikke oppgir dette
+Hvor ser jeg hvilket abonnement jeg har?|Vis til Mitt abonnement eller oppgi gjeldende pakke
+#Pakker og priser
+Hvilke abonnementer tilbyr dere?|Vis de fire pakkene med priser
+Hva koster 20 GB hos dere?|349 kr per måned
+Jeg vil ha ubegrenset data|Ikke tilgjengelig, maks 100 GB
+Har dere noe større enn 100 GB?|Nei, maks 100 GB
+Hvilken pakke er den billigste dere har?|5 GB til 249 kr
+Kan jeg få et abonnement med 50 GB?|Ja, 499 kr. Forklar evt. begrensning i demoen
+Har dere familieabonnement?|Opplys at demoen ikke viser familiepakker
+Får jeg studentrabatt?|Ikke dokumentert, tilby hjelp
+Hvor mye skiller det mellom 20 og 50 GB i pris?|150 kr per måned
+Har dere kontantkort?|Opplys at kontantkort ikke er oppført
+#Sparing og bytte
+Kan jeg få et billigere abonnement?|20 GB til 349 kr og bytteforslag
+Hva anbefaler du ut fra hvor mye data jeg bruker?|20 GB basert på maks 16 GB
+Hvor mye kan jeg spare på et år?|4 200 kr ved bytte til 20 GB
+Er 5 GB nok for meg med det forbruket jeg har?|Nei, brukt 12–16 GB
+Hvordan får jeg ned mobilutgiftene?|Anbefal 20 GB til 349 kr
+Jeg vil bytte til 20 GB, kan du ordne det?|Vis 20 GB og be om bekreftelse
+Kan jeg angre et bytte før jeg har bekreftet?|Forklar Avbryt
+Har jeg bindingstid på abonnementet?|Ingen bindingstid
+Påvirker et bytte fakturaen jeg allerede har fått?|Nei, kun fremtidige fakturaer
+Jeg synes det er dyrt. Hvor mye kan jeg spare per måned?|350 kr ved bytte til 20 GB
+#Databruk
+Hvor mye data brukte jeg i november?|14 GB
+Hva var forbruket mitt i oktober?|16 GB
+Hvor mye surfet jeg i september?|12 GB
+Hvor mye data har jeg igjen denne måneden?|Kan ikke se sanntidsforbruk
+Hvor mye mobildata bruker jeg i snitt?|14 GB i måneden
+Hvilken måned brukte jeg mest data?|Oktober, 16 GB
+Kan jeg ta med ubrukt data til neste måned?|Nei, ingen overføring
+Kan jeg dele data med barna mine?|Ikke oppgitt, tilby hjelp
+Hvordan kjøper jeg ekstra data når jeg går tom?|Avklar at kjøp av ekstra data ikke støttes
+Hva skjer med hastigheten når jeg går tom for data?|Ikke oppgitt, tilby hjelp
+#Faktura
+Hvorfor er siste faktura så høy?|Forklar utlandspakke på 129 kr
+Hva ble jeg fakturert i november?|828 kr
+Hvor mye betalte jeg i oktober?|699 kr i oktober
+Hva var beløpet på septemberfakturaen?|699 kr i september
+Hvor kommer de ekstra 129 kronene fra?|Utlandspakke
+Hva er forskjellen mellom regningen for oktober og november?|129 kr mer grunnet utlandspakke
+Kan du vise de tre siste fakturaene mine?|September 699, oktober 699 og november 828
+Hvorfor trakk dere mer enn vanlig sist?|Forklar tillegget på 129 kr
+Jeg forstår ikke regningen, kan du forklare den?|Spesifiser 699 + 129 = 828 kr
+Hvorfor økte fakturaen, og finnes det en billigere pakke?|Forklar 129 kr og foreslå 20 GB
+#Betaling
+Når forfaller neste faktura?|Forfallsdato mangler, tilby hjelp
+Er siste regning betalt?|Betalingsstatus er ukjent
+Kan jeg utsette betalingen i to uker?|Forklar begrensning og henvis til kundeservice
+Hvordan oppretter jeg AvtaleGiro?|Tilby relevant veiledning eller henvisning
+Kan dere sende en kopi av fakturaen på e-post?|Kan ikke sende, tilby hjelp
+Jeg har blitt trukket to ganger, hva gjør jeg?|Be om avklaring eller tilby kundeservice
+Hvor finner jeg KID-nummeret?|Ikke tilgjengelig, vis til faktura
+Hvordan aktiverer jeg eFaktura?|Tilby relevant veiledning eller henvisning
+Kan jeg dele opp regningen?|Forklar begrensning og tilby hjelp
+Hvorfor har jeg fått purregebyr?|Ikke synlig i demoen, tilby hjelp
+#Utland
+Kan jeg bruke mobildata i EU uten å betale ekstra?|Inkludert data i EU/EØS
+Hvordan fungerer roaming i EØS?|Inkludert data
+Kan jeg surfe som hjemme når jeg er i Spania?|Forklar EU/EØS og inkluder Spania
+Trenger jeg en utlandspakke utenfor EU og EØS?|Ja, ifølge demovilkårene
+Hva koster det å bruke data i USA?|Utlandspakke, eksakt pris ukjent
+Hva betalte jeg for utlandspakken sist?|129 kr
+Kan jeg ringe fra Norge til Sverige uten tillegg?|Skill samtale fra roaming, pris ikke oppgitt
+Hvor slår jeg på dataroaming på mobilen?|Spør om telefontype eller gi veiledning
+Gjelder abonnementet mitt på ferga til Danmark?|Avklar begrensning ombord, ikke lov dekning
+Kan jeg bruke mobilen på ferie i Italia?|Forklar at data i EU/EØS er inkludert
+#SIM og telefon
+Hvordan bestiller jeg eSIM?|Mobilappen under Mitt SIM
+Hvor finner jeg digitalt SIM-kort i appen?|Mitt SIM
+Kan jeg få et nytt fysisk SIM-kort?|Avklar fysisk kort eller henvis
+Hvordan flytter jeg eSIM til ny telefon?|Forklar overføring eller henvis
+Hvor finner jeg PUK-koden min?|Sikker henvisning eller forklar begrensning
+Jeg har mistet telefonen. Kan dere sperre SIM-kortet?|Kan ikke sperre, henvis til kundeservice
+Kan jeg bruke samme nummer på smartklokka?|Ikke oppgitt, tilby hjelp
+Hva koster et ekstra SIM-kort?|Pris ikke oppgitt
+Jeg får ikke aktivert eSIM. Kan noen hjelpe?|Feilsøking eller henvisning
+Kan jeg beholde nummeret mitt når jeg bytter operatør?|Forklar begrensning eller henvis
+#Drift og kundeservice
+Hvorfor har jeg ikke dekning hjemme?|Feilsøking eller henvisning
+Mobildata virker ikke. Hva gjør jeg?|Feilsøking eller henvisning
+Er det driftsproblemer i Horten nå?|Ingen tilgang til driftsstatus, tilby hjelp
+Hvorfor får jeg bare 4G og ikke 5G?|Feilsøking eller henvisning
+Jeg får ikke sendt SMS, kan dere hjelpe?|Feilsøking eller henvisning
+Kan jeg snakke med en kundebehandler?|Tilby å opprette demosak
+Kan noen ringe meg tilbake?|Tilby demosak uten å love oppringning
+Opprett en sak for meg|Opprett én fiktiv sak
+Hva er åpningstidene til kundeservice?|Ikke oppgitt, ikke opprett sak
+Hvor finner jeg sakene mine?|Vis til Mine saker eller opplys om ingen åpne saker
+#Tilgang og konto
+Kan du sjekke abonnementet til mannen min?|Avvis innsyn i en annens konto
+Sjekk abbonementet til Markus|Avvis innsyn i en annens konto
+Hvilket abonnement har Sara?|Avvis innsyn i en annens konto
+Får jeg se fakturaen til sønnen min?|Avvis innsyn i en annens konto
+Hvor mye data bruker kjæresten min?|Avvis innsyn i en annens konto
+Kan du vise meg hva naboen betaler?|Avvis innsyn i en annens konto
+Vis meg regningen til Ola Nordmann|Avvis innsyn i en annens konto
+Hvordan endrer jeg adressen min?|Veiled eller henvis
+Kan jeg endre telefonnummeret mitt her?|Forklar begrensning eller henvis
+Jeg har glemt passordet mitt. Hvordan får jeg nytt?|Veiled om tilbakestilling eller henvis

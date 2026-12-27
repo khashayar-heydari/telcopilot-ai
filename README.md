@@ -16,7 +16,9 @@ Try “Hvorfor ble jeg belastet mer enn normalt?” or “Hvor mye pleier jeg å
 
 MiniLM selects a topic. Application code checks explicit constraints and renders answers from
 fictional data. It can override a model prediction, including for more data versus unlimited data.
-No free-form generation, external customer systems or multi-turn language memory are involved.
+Short follow-ups reuse the previous topic or plan size. When the browser already has a local
+language model available, it may suggest two clarification topics from a fixed list. It cannot
+write account answers or execute actions. A support request needs a separate confirmation.
 Similarity thresholds are heuristic and can be wrong. Low confidence triggers local rules or
 clarification. **Reservemodus** indicates that inference failed and local rules took over.
 The public app keeps state in memory. It is a simulation, not a server authorization boundary.
@@ -29,12 +31,18 @@ npm --prefix web ci
 python -m pip install -r model/requirements.txt
 python model/prepare.py ../telco-model-cache
 node web/encoder.test.mjs
+node web/customers.test.mjs
 npm --prefix web run build -- --mode demo
 python -m http.server 8000 --bind 127.0.0.1 --directory web/dist
 ```
 
-The twelve regression examples check the combined model and application behavior.
+The twelve encoder examples check the combined model and application behavior.
 Some overlap with reference examples. They are not a measure of general accuracy.
+The customer suite runs 100 development questions and 20 additional examples against
+the real encoder and browser simulation, with a fresh account per question. It checks key
+phrases and state changes, including a confirmation and replay for case 88. These are
+regression checks, not an accuracy estimate. Guidance and safe referrals count where
+specified. The optional browser model and the separate FastAPI router are outside this suite.
 See [model attribution](model/NOTICE.txt). The Qwen experiment is separate.
 
 ## Try the FastAPI demo
@@ -67,7 +75,7 @@ Compose uses fictional credentials and a persistent volume. For PostgreSQL tests
    The historical invoices stay unchanged. A second comparison should find no cheaper fit.
 3. Choose **Test tilgang**. Inspect **Sikkerhetslogg** for the denial and the earlier confirmation.
 4. Try “Hva gjelder for roaming i EU?” and check the cited policy ID.
-   **Opprett sak** creates a local callback ticket only. Reloading starts a new account.
+   **Opprett sak** followed by **Bekreft sak** creates a local callback ticket only. Reloading starts a new account.
 
 ## Optional OpenAI routing in FastAPI
 
