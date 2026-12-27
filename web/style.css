@@ -58,8 +58,8 @@ section{border-color:#dce6e2;box-shadow:0 5px 18px #14382d04}
 .usage div{background:#e7f0ec;height:9px}
 .usage div div{background:#1b9979}
 .usage:nth-child(3) div div{background:#08604e}
-.thread{height:242px;overscroll-behavior:contain}
-.thread.start{display:flex;align-items:center;padding:0}
+.thread{height:clamp(300px,calc(100vh - 520px),480px);overscroll-behavior:contain}
+.thread.start{display:flex;align-items:center;padding:0;height:242px}
 .thread .welcome{font-size:clamp(23px,2vw,30px);font-weight:650;line-height:1.22;letter-spacing:-.8px;padding:0;max-width:95%}
 .intro{font-size:16px;font-weight:400;line-height:1.55;letter-spacing:0;color:#526864;margin-top:10px;max-width:440px}
 .agent{background:#eff5f3}
