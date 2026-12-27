@@ -3,7 +3,7 @@ import re
 
 ARTICLES = {
     "G1": ("roaming utland utlandet eu eøs ferie reise", "I EU/EØS kan du bruke inkludert data. Utenfor området trenger du en utlandspakke."),
-    "G2": ("bindingstid binding oppsigelse bytte bytter endre", "Demoabonnementene har ingen bindingstid. Et godkjent bytte påvirker bare fremtidige fakturaer."),
+    "G2": ("bindingstid binding bytte bytter endre", "Demoabonnementene har ingen bindingstid. Et godkjent bytte påvirker bare fremtidige fakturaer."),
     "G3": ("rollover ubrukt overføre overføring", "Ubrukt data overføres ikke til neste måned."),
     "G4": ("sim esim kort simkort", "Du kan bestille eSIM i mobilappen under Mitt SIM."),
 }

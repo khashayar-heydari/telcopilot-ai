@@ -2,7 +2,7 @@ FROM node:24-slim AS frontend
 WORKDIR /web
 COPY web/package*.json ./
 RUN npm ci
-COPY app/scope.json app/decline.json /app/
+COPY app/scope.json app/decline.json app/termination.json /app/
 COPY web/ .
 RUN npm run build
 

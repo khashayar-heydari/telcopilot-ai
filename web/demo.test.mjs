@@ -126,3 +126,20 @@ test('Price complaints get an offer, and saying no withdraws it',async()=>{
   assert.match(run('chat',{message:'Jeg vil ikke ha noe billigere, men hvorfor var fakturaen høy?'}).reply,/129 kr/)
   assert.equal(run('account').proposal,null)
 })
+
+test('Termination guidance supersedes offers without changing a plan or creating a case',async()=>{
+  const {simulate:run}=await import('./demo.ts?termination')
+  for(const message of ['jeg vil si opp abbonementet','Avslutt mobilabonnementet mitt','Hvordan sier jeg opp abonnementet?','Si opp']){
+    run('chat',{message:'Finnes det noe som koster mindre?'})
+    const proposal=run('account').proposal
+    assert.ok(proposal)
+    assert.match(run('chat',{message},'binding').reply,/kan ikke si opp.*uendret/)
+    assert.equal(run('account').proposal,null)
+    assert.equal(run('decision',{proposal,accept:true}).result,'Avvist')
+    assert.equal(run('account').plan,100)
+    assert.equal(run('account').tickets.length,0)
+  }
+  assert.match(run('chat',{message:'Hva er oppsigelsestiden?'}).reply,/ingen oppsigelsesfrist/)
+  assert.match(run('chat',{message:'Jeg vil ikke si opp'}).reply,/uendret/)
+  assert.equal(run('chat',{message:'Si opp abonnementet til Per'}).result,'Avvist')
+})

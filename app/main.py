@@ -93,7 +93,7 @@ def chat(body: Message, uid=Depends(customer)):
     elif source == "lokal" and action in {"compare", "review"} and not agent.wants_comparison(body.message):
         action = "invoice" if action == "review" else "unknown"
     with db.engine.begin() as conn:
-        if declined:
+        if declined or source == "Oppsigelse":
             service.withdraw(conn, uid)
         return service.run(conn, uid, action, context, source)
 

@@ -1,6 +1,7 @@
 import {help} from './help.ts'
 // The language model may suggest a topic, never an account ID or approval.
 import patterns from '../app/scope.json' with {type:'json'}
+import termination from '../app/termination.json' with {type:'json'}
 import decline from '../app/decline.json' with {type:'json'}
 import type {Account,Entry,Reply} from './api'
 const account:Account={
@@ -54,6 +55,13 @@ function chat(text:string,intent:string|null){
   }
   const clarify=(reply:string)=>event('unknown','Uavklart','Trenger avklaring',reply)
   const current=()=>answer('Abonnement',`Du har ${account.plan} GB til ${account.price} kr i måneden.`,'current')
+  if(ask(new RegExp(termination.pattern))){
+    account.proposal=null
+    account.expires=0
+    const reply=ask(new RegExp(termination.negative))?termination.unchanged:
+      ask(new RegExp(termination.period))?termination.duration:termination.guidance
+    return answer('Oppsigelse',reply)
+  }
   const support=()=>{
     awaitingTicket=true
     return {...event('support','Venter','Krever bekreftelse',ticketPrompt),confirmTicket:true}
@@ -68,7 +76,7 @@ function chat(text:string,intent:string|null){
     if(ask(/^avbryt$|ikke.*bytte/)){account.proposal=null;account.expires=0}
     return answer('Bytte','Før du bekrefter kan du velge «Avbryt». Et forslag utløper etter fem minutter. Ingen endring skjer automatisk.')
   }
-  if(ask(/binding|bundet|oppsigelse|si opp|låst til|avslutte.*avtale|bytt.*(?:faktura|regning)|(?:faktura|regning).*bytt/))
+  if(ask(/binding|bundet|låst til|bytt.*(?:faktura|regning)|(?:faktura|regning).*bytt/))
     return answer('Vilkår','Ingen bindingstid. Byttet gjelder bare fremtidige fakturaer. Tidligere fakturaer endres ikke. [G2]')
   if(ask(/ubrukt|rollover|overfør.*data|ta med.*neste|til overs|ikke brukte|spare.*(?:gigabyte|data|gb)/))
     return answer('Vilkår','Ubrukt data overføres ikke til neste måned. [G3]')

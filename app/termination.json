@@ -1,0 +1,8 @@
+{
+  "pattern": "(?:^| )(?:si(?:er)? (?:jeg |man |du |vi |dere )?opp|sagt opp|oppsigelse\\w*|oppsagt|(?:avslutt(?:e)?|stopp(?:e)?|kanseller(?:e)?|avbestill(?:e)?) (?:mitt |min |dette )?(?:mobil)?(?:ab+on+e?m+ent\\w*|avtale\\w*|mobilpakke\\w*)|cancel (?:my )?(?:plan|subscription))(?![a-zæøå])",
+  "period": "oppsigelsestid|oppsigelsesfrist|hvor (?:lang|lenge)|når .*opphør",
+  "negative": "ikke (?:lenger )?(?:si opp|avslutte|kansellere|stoppe)|angre.*oppsigelse|trekke.*oppsigelse",
+  "guidance": "Jeg kan ikke si opp abonnementet her. Kontakt mobiloperatøren din for å si opp og få bekreftet sluttdatoen. Abonnementet ditt er uendret.",
+  "duration": "Demoabonnementet har ingen bindingstid. Jeg finner ingen oppsigelsesfrist i demovilkårene. Kontakt operatøren for å få bekreftet sluttdatoen.",
+  "unchanged": "Abonnementet ditt er uendret. Jeg kan ikke registrere eller trekke tilbake en oppsigelse her."
+}

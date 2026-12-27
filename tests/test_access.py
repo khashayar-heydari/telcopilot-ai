@@ -185,3 +185,16 @@ def test_model_may_offer_without_a_keyword_but_cannot_switch(client, monkeypatch
     assert chat(client, headers, "Kan jeg få lavere utgifter?")["result"] == "Venter"
     account = client.get("/api/account", headers=headers).json()
     assert account["proposal"] and account["plan"] == 100
+
+
+def test_termination_guidance_withdraws_offer(client):
+    headers = auth(client.post("/api/session").json())
+    def ask(message):
+        return client.post("/api/chat", headers=headers, json={"message": message}).json()
+    ask("Finnes det noe som koster mindre?")
+    assert client.get("/api/account", headers=headers).json()["proposal"]
+    assert "kan ikke si opp" in ask("jeg vil si opp abbonementet")["reply"]
+    account = client.get("/api/account", headers=headers).json()
+    assert account["proposal"] is None and account["plan"] == 100 and not account["tickets"]
+    assert "ingen oppsigelsesfrist" in ask("Hva er oppsigelsestiden?")["reply"]
+    assert ask("Si opp abonnementet til Per")["result"] == "Avvist"

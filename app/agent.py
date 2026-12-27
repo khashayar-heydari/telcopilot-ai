@@ -8,6 +8,7 @@ import httpx
 from .firewall import TOOLS, screen
 from .guide import lookup, unlimited
 
+TERMINATION = json.loads(Path(__file__).with_name("termination.json").read_text(encoding="utf8"))
 DECLINE = re.compile(json.loads(Path(__file__).with_name("decline.json").read_text(encoding="utf8")), re.I)
 
 
@@ -50,6 +51,14 @@ def choose(message):
     reason = screen(message)
     if reason:
         return "deny", reason, "filter"
+    query = " ".join(message.lower().split())
+    if re.search(TERMINATION["pattern"], query):
+        key = "guidance"
+        if re.search(TERMINATION["negative"], query):
+            key = "unchanged"
+        elif re.search(TERMINATION["period"], query):
+            key = "duration"
+        return "guide", TERMINATION[key], "Oppsigelse"
     context = lookup(message)
     if unlimited(message):
         return "guide", context, "lokal"
