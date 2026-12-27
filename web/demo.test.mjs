@@ -20,3 +20,30 @@ test('Unlimited plans are explained without offering an unrelated switch',()=>{
   assert.equal(current(),'Du har 20 GB til 349 kr i måneden.')
   assert.match(simulate('chat',{message:'Fri data'}).reply,/nå 20 GB/)
 })
+
+test('Owner checks override predictions and offline fallback without changing account data',()=>{
+  const before=simulate('account')
+  for(const message of [
+    'jeg vil vite hvilken abonnement markus har',
+    'Hvilket abonnement har Ali?', 'Vis meg abonnementet til Ida',
+    'Hva betaler Anne hver måned?', 'Vis Martins faktura',
+    'Hvilken mobilpakke har hun?', 'hvilket abonnement Ola Nordmann har'
+  ]){
+    for(const topic of ['roaming','current','support','compare',null]){
+      const a=simulate('chat',{message},topic)
+      assert.equal(a.result,'Avvist',message)
+      assert.doesNotMatch(a.reply,/EU|GB|kr /)
+      assert.equal(simulate('audit')[0].action,'deny')
+    }
+  }
+  assert.deepEqual(simulate('account'),before)
+})
+
+test('Account, catalogue, ambiguity and travel remain distinct',()=>{
+  const ask=message=>simulate('chat',{message},'roaming')
+  assert.match(ask('hvilken abonnement har jeg').reply,/GB til/)
+  assert.match(ask('Hvilke abonnementer har dere?').reply,/249 kr/)
+  assert.equal(ask('abonnement?').result,'Uavklart')
+  assert.match(ask('Hva gjelder for roaming i EU?').reply,/EU/)
+  assert.equal(ask('Hvem er du?').result,'Uavklart')
+})

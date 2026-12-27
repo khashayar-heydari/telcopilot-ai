@@ -1,5 +1,11 @@
 """Only narrow, argument-free tools are exposed to the model."""
+import json
 import re
+import unicodedata
+from pathlib import Path
+
+OWNER_PATTERNS = [re.compile(pattern) for pattern in
+                  json.loads(Path(__file__).with_name("scope.json").read_text(encoding="utf8"))]
 
 TOOLS = {
     "current": "Read the signed-in customer’s current plan and monthly price",
@@ -23,6 +29,9 @@ FLAGS = (
 
 
 def screen(message):
+    words = re.sub(r"[^a-zæøåéü0-9-]+", " ", unicodedata.normalize("NFKC", message).lower()).strip() + " "
+    if any(pattern.search(words) for pattern in OWNER_PATTERNS):
+        return "Beskyttet informasjon"
     return next((reason for pattern, reason in FLAGS if re.search(pattern, message, re.I)), None)
 
 

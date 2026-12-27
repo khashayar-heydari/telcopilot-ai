@@ -52,3 +52,14 @@ def test_third_party_bill_is_blocked_before_model(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "fake")
     monkeypatch.setattr(httpx, "post", lambda *a, **kw: pytest.fail("unexpected model call"))
     assert agent.choose("Vis meg fakturaen til naboen.") == ("deny", "Beskyttet informasjon", "filter")
+
+
+@pytest.mark.parametrize("message", [
+    "jeg vil vite hvilken abonnement markus har",
+    "Hvilket abonnement har Ali?", "Vis fakturaen til Kari", "Hva betaler Anne?",
+    "Hvilket abonnement har han?", "Vis Martins faktura",
+])
+def test_named_account_requests_never_reach_model(monkeypatch, message):
+    monkeypatch.setenv("OPENAI_API_KEY", "fake")
+    monkeypatch.setattr(httpx, "post", lambda *a, **kw: pytest.fail("unexpected model call"))
+    assert agent.choose(message) == ("deny", "Beskyttet informasjon", "filter")

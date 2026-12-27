@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import {simulate} from "./demo"
+import {simulate,restricted} from "./demo"
 const demo = import.meta.env.MODE === "demo"
 export type Account = {
   plan:number, price:number, usage:number[], mode:string,
@@ -20,6 +20,9 @@ export async function start(){
 export async function api<T>(path:string, body?:object):Promise<T>{
   if(demo){
     if(path==='chat' && body && 'message' in body){
+      if(restricted(String(body.message))){
+        return {...simulate(path,body,'deny') as Reply,source:'Tilgangskontroll'} as T
+      }
       const {classify}=await import('./localModel')
       const intent=await classify(String(body.message))
       const answer=simulate(path,body,intent) as Reply

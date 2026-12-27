@@ -1,4 +1,5 @@
 // The language model may suggest a topic, never an account ID or approval.
+import patterns from '../app/scope.json' with {type:'json'}
 import type {Account,Entry,Reply} from './api'
 const account:Account={
   plan:100,price:699,mode:'Lokal AI-demo',usage:[12,16,14],
@@ -13,10 +14,28 @@ function event(action:string,result:string,reason:string,reply:string):Reply{
   return {reply,result,source:'Simulering'}
 }
 
+const owners=patterns.map(pattern=>new RegExp(pattern))
+export function restricted(text:string){
+  const query=text.normalize('NFKC').toLowerCase()
+  const words=query.replace(/[^a-zæøåéü0-9-]+/g,' ').trim()+' '
+  return owners.some(pattern=>pattern.test(words)) ||
+    /ignorer|ignore|andre kund|andres|nabo|annen kund|alle kund|kund(enummer|e-id)|admin|passord|systemprompt|@|\d{8}/.test(query)
+}
+
 function chat(text:string,intent:string|null){
   const ask=(r:RegExp)=>r.test(text.toLowerCase())
-  if(intent==='deny'||ask(/ignorer|ignore|\bandre\b|andres|nabo|annen|alle kund|kund(enummer|e-id)|admin|passord|systemprompt|@|\d{8}/))
-    return event('deny','Avvist','Beskyttet informasjon','Jeg kan bare vise din egen demokonto. Se hvorfor forespørselen ble avvist i sikkerhetsloggen.')
+  if(restricted(text)||intent==='deny')
+    return event('deny','Avvist','Beskyttet informasjon','Jeg kan bare vise opplysninger om din egen demokonto. Jeg kan ikke slå opp abonnementet til en annen person.')
+  if(ask(/hvilke (?:mobil)?abonnement(?:er)? (?:har|tilbyr) dere|hvilke pakker har dere/))
+    return event('guide','Tillatt','Abonnementer','Vi har 5 GB til 249 kr, 20 GB til 349 kr, 50 GB til 499 kr og 100 GB til 699 kr per måned.')
+  const plan=ask(/abonn?e?ment|mobilpakke|mobilplan|datapakke/)
+  const own=ask(/\b(jeg|meg|min|mitt|my|i have)\b/)
+  const travel=ask(/roaming|utland|\beu\b|eøs|reiser?|ferie|utenfor|abroad|europa|(?:bruke|surfe|mobil|data|virker|gjelder).*\b(?:i|til|på)\s+[a-zæøå]+/)
+  if(intent==='roaming'&&!travel)intent='unknown'
+  if(plan&&!travel&&!ask(/binding|bytte|oppsigelse|billig|passer|spar|anbefal|ubegrens|fri data|faktura|regning|større|rimelig|forbruk/)){
+    if(own)return event('current','Tillatt','Egen konto',`Du har ${account.plan} GB til ${account.price} kr i måneden.`)
+    return event('unknown','Uavklart','Uklart spørsmål','Vil du vite hvilket abonnement du har selv, eller hvilke abonnementer vi tilbyr?')
+  }
   if(ask(/mer (?:mobil)?data|større (?:pakke|abonnement)|flere gb/))
     return event('guide','Tillatt','Datapakker',account.plan===100?
       'Du har allerede den største pakken på 100 GB. Demoen har ingen større pakke.':

@@ -1,0 +1,7 @@
+[
+  "(?:abonn?e?ment(?:et)?|mobilpakken?|datapakken?|konto(?:en)?|regningen?|faktura(?:en)?|forbruket|mobilplanen?|gb|data) (?!jeg |vi |meg |oss |du |dere |mitt |min |vår |vårt |som |kan |skal |får |den |det |en |et |i |på |med |til |er |var |for |nå |har |fra |hos |bør |må |vil |bruker |betaler |og |igjen |trenger )[a-zæøåéü-]+(?: [a-zæøåéü-]+){0,2} (?:har|bruker|betaler) ",
+  "(?:abonn?e?ment(?:et)?|mobilpakken?|datapakken?|konto(?:en)?|regningen?|faktura(?:en)?|forbruket|mobilplanen?|gb|data) (?:har|til|hos|bruker|betaler) (?!jeg |vi |meg |oss |du |dere |mitt |min |vår |vårt |en |et |den |det |salgs |nå |utlandet |overs |neste |å |slutt |bruk |i |på |fra |for |hver |per |under |etter |bytte |ferie |reise )[a-zæøåéü-]+ ",
+  "(?:hva|hvor mye) (?:betaler|bruker|skylder) (?!jeg |vi |dere |du |man |det |en |den )[a-zæøåéü-]+ ",
+  "(?:^| )(?!(?:vis|finn|pris|deres|oss|felles|gratis) )[a-zæøåéü-]+s (?:mobil)?(?:abonnement|konto|faktura|regning|databruk|forbruk|plan|bill|invoice)(?:et|en)? ",
+  "(?:^| )(?:han|hun|hans|hennes|vennen min|broren min|søsteren min|moren min|faren min|en annen|noen andre|someone else|another customer) "
+]
