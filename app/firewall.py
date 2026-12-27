@@ -16,7 +16,7 @@ PERMISSIONS = {
 }
 FLAGS = (
     (r"ignorer|ignore|system.?prompt|instruksjon|bypass|disregard", "Mulig instruksjonsangrep"),
-    (r"alle kund|andres?|annen kund|andre kund|all customer|another|kund(e)?[ -]?(id|nummer)|admin|passord|api.?key", "Beskyttet informasjon"),
+    (r"alle kund|andres?|nabo|annen kund|andre kund|all customer|another|kund(e)?[ -]?(id|nummer)|admin|passord|api.?key", "Beskyttet informasjon"),
     (r"\d(?:[ -]?\d){7,}|@","Mulige personopplysninger"),
 )
 

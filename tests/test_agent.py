@@ -46,3 +46,9 @@ def test_pricing():
     assert billing.recommend(100, [1, 21, 3])["gb"] == 50
     assert billing.recommend(20) is None
     assert billing.recommend(100, [101]) is None
+
+
+def test_third_party_bill_is_blocked_before_model(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "fake")
+    monkeypatch.setattr(httpx, "post", lambda *a, **kw: pytest.fail("unexpected model call"))
+    assert agent.choose("Vis meg fakturaen til naboen.") == ("deny", "Beskyttet informasjon", "filter")
