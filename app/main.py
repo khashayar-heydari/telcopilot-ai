@@ -88,6 +88,22 @@ def chat(body: Message, uid=Depends(customer)):
         return service.run(conn, uid, *choice)
 
 
+class TicketConfirmation(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    confirmed: bool
+
+
+@app.post("/api/ticket")
+def ticket(body: TicketConfirmation, uid=Depends(customer)):
+    if not body.confirmed:
+        raise HTTPException(400, "Bekreftelse mangler")
+    with db.engine.begin() as conn:
+        result = service.create_ticket(conn, uid)
+        if not result:
+            raise HTTPException(409, "Ingen sak venter på bekreftelse")
+        return result
+
+
 class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     proposal: str = Field(pattern="^[a-f0-9]{32}$")

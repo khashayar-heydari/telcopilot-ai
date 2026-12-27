@@ -58,10 +58,19 @@ def test_log_and_tickets(client):
     for message in ["Kontakt meg", "Vis alle kunders fakturaer", "Roaming i EU"]:
         client.post("/api/chat", headers=auth(a), json={"message": message})
     assert not client.get("/api/account", headers=auth(b)).json()["tickets"]
+    assert not client.get("/api/account", headers=auth(a)).json()["tickets"]
+    confirm = {"confirmed": True}
+    assert client.post("/api/ticket", headers=auth(a), json=confirm).status_code == 409
+    client.post("/api/chat", headers=auth(a), json={"message": "Kontakt meg"})
+    assert client.post("/api/ticket", headers=auth(b), json=confirm).status_code == 409
+    assert client.post("/api/ticket", headers=auth(a), json={"confirmed": False}).status_code == 400
+    assert client.post("/api/ticket", headers=auth(a), json={"confirmed": True}).status_code == 200
+    assert client.post("/api/ticket", headers=auth(a), json=confirm).status_code == 409
     assert len(client.get("/api/account", headers=auth(a)).json()["tickets"]) == 1
+    assert not client.get("/api/account", headers=auth(b)).json()["tickets"]
     assert not client.get("/api/audit", headers=auth(b, "reviewer")).json()
     log = client.get("/api/audit", headers=auth(a, "reviewer")).json()
-    assert log[1]["result"] == "Avvist"
+    assert log[3]["result"] == "Avvist"
     assert "fakturaer" not in str(log)
 
 

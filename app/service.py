@@ -4,7 +4,7 @@ from uuid import uuid4
 import sqlalchemy as sa
 
 from . import billing
-from .db import accounts, record, tickets
+from .db import accounts, record, tickets, events
 from .firewall import allowed
 
 
@@ -41,9 +41,9 @@ def run(conn, uid, action, context, source):
         if action == "review":
             reply = billing.explain() + " " + reply
     elif action == "support":
-        number = uuid4().hex[:10]
-        conn.execute(tickets.insert().values(id=number, owner=uid, status="Åpen"))
-        reply = f"Demosak {number} er opprettet for oppfølging. Ingen blir kontaktet."
+        record(conn, uid, action, "Venter", "Krever bekreftelse")
+        return {"reply": "Velg «Bekreft sak» for å opprette en demosak. Ingen blir kontaktet.",
+                "source": source, "result": "Venter", "confirmTicket": True}
     record(conn, uid, action, result, reason)
     return {"reply": reply, "source": source, "result": result}
 
@@ -59,3 +59,16 @@ def decide(conn, uid, proposal, accept):
     record(conn, uid, action, "Tillatt" if success else "Avvist",
            "Kundens valg" if success else "Ugyldig eller utløpt forslag")
     return success
+
+
+def create_ticket(conn, uid):
+    # Serialize two confirmations for the same account, including on SQLite.
+    conn.execute(accounts.update().where(accounts.c.id == uid).values(plan=accounts.c.plan))
+    last = conn.execute(sa.select(events.c.action, events.c.result)
+                        .where(events.c.owner == uid).order_by(events.c.id.desc()).limit(1)).first()
+    if last != ("support", "Venter"):
+        return None
+    number = uuid4().hex[:10]
+    conn.execute(tickets.insert().values(id=number, owner=uid, status="Åpen"))
+    record(conn, uid, "support", "Tillatt", "Bekreftet av kunden")
+    return {"reply": f"Demosak {number} er opprettet. Ingen blir kontaktet."}
