@@ -89,4 +89,4 @@ h1{font-size:27px}.badge{font-size:12px;padding:5px 8px}
 .overview>div+div{border-top:1px solid #cfe3dd;padding-top:8px;margin-top:8px}
 .overview dd{margin:2px 0 0}
 .cloud-option{display:flex;align-items:center;gap:8px;font-size:14px;margin:10px 0}
-.cloud-option input{width:17px;height:17px;accent-color:#12675d}
+.cloud-option input{flex:none;width:17px;height:17px;accent-color:#12675d}
