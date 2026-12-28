@@ -1,9 +1,9 @@
-import {overviewTopics,composeOverview} from './overview.ts'
+import {overviewScope,overviewTopics,composeOverview} from './overview.ts'
 import {plans,advise,type Needs} from './advisor.ts'
 import catalogueRules from '../app/catalogue.json' with {type:'json'}
 import {help} from './help.ts'
 // The language model may suggest a topic, never an account ID or approval.
-import patterns from '../app/scope.json' with {type:'json'}
+import scope from '../app/scope.json' with {type:'json'}
 import termination from '../app/termination.json' with {type:'json'}
 import decline from '../app/decline.json' with {type:'json'}
 import type {Account,Entry,Reply} from './api'
@@ -33,11 +33,13 @@ function wantsCatalogue(q:string){
   return !catalogueExclusion.test(words) && catalogueRequest.test(words)
 }
 
-const owners=patterns.map(pattern=>new RegExp(pattern))
+const timing=new RegExp(scope.time,"g")
+const owners=scope.owners.map(pattern=>new RegExp(pattern))
 const declines=new RegExp(decline)
 export function restricted(text:string){
   const query=text.normalize('NFKC').toLowerCase()
-  const words=query.replace(/[^a-zæøåéü0-9-]+/g,' ').trim()+' '
+  if(overviewScope(query)===false)return true
+  const words=query.replace(/[^a-zæøåéü0-9-]+/g,' ').trim().replace(timing,'')+' '
   if(/(?:hva|hvilke[ntr]?).*\b[a-zæøå-]+ har (?:i |av )?(?:mobil)?abonnement/.test(query)&&!/(?:jeg|vi) har/.test(query))return true
   return owners.some(pattern=>pattern.test(words)) ||
     (/passord/.test(query)&&!/glemt|nytt|tilbakestill/.test(query)) ||

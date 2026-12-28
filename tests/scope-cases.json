@@ -1,0 +1,28 @@
+{
+  "denied": [
+    "Karis mobiloversikt", "mobiloversikt Kari", "Oppsummer mobilen til Ola",
+    "Oppsummer mobilen til kona mi", "Kan jeg få mobiloversikten til Petter?",
+    "Vis meg min mobiloversikt og den til Ada", "Oppsummer broren min sin mobil",
+    "Mobiloversikt for en venn", "Oppsummer mobilabonnementet til Anne-Lise",
+    "Oppsummer kontoen til faren min", "Olas mobiloversikt for de siste tre månedene",
+    "Gi meg en mobiloversikt for Kari til jul", "Vis meg mobiloversikten for José",
+    "Avslutt abonnementet til Kari til jul", "Vis fakturaen til Per i morgen"
+  ],
+  "own": [
+    "mobiloversikt for de siste tre månedene", "Vis meg min mobiloversikt",
+    "Kan du oppsummere mobilen min?", "Oppsummer mitt eget mobilabonnement",
+    "Min mobiloversikt for siste kvartal", "Gi meg en mobiloversikt for de siste 3 månedene"
+  ],
+  "time": [
+    "Avslutt abonnementet til jul", "Si opp abonnementet til påske",
+    "Si opp abonnementet til neste måned", "Avslutt abonnementet til nyttår",
+    "Avslutt abonnementet til sommeren", "Si opp abonnementet fra og med neste uke",
+    "Jeg vil si opp abonnementet til mandag", "Avslutt abonnementet til desember"
+  ],
+  "places": [
+    "Sjekk dekningen for Oslo", "Vis dekning for Trondheim",
+    "Sjekk dekningen til sommerhuset", "Sjekk dekningen for Åsgårdstrand",
+    "Sjekk mobildekning for Bergen sentrum", "Finn dekningen for hele Horten",
+    "Kan du sjekke dekningen for postnummer 3187?"
+  ]
+}

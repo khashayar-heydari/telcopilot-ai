@@ -1,3 +1,4 @@
+import scope from '../app/scope.json' with {type:'json'}
 import type {Account} from './api'
 import {plans} from './advisor.ts'
 import type {PromptAPI} from './clarify.ts'
@@ -6,10 +7,24 @@ import type {PromptAPI} from './clarify.ts'
 const topics=['current','usage','invoice','savings'] as const
 type Topic=typeof topics[number]
 const isTopic=(key:unknown):key is Topic=>topics.some(t=>key===t)
+const summary=new RegExp(scope.overview)
+const period=new RegExp(scope.period)
+const ownRequests=scope.self.map(pattern=>new RegExp(pattern))
+
+// Unknown words in an overview request are never assumed to mean the current user.
+export function overviewScope(text:string):boolean|undefined{
+  const words=text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}_-]+/gu,' ').trim()
+  if(!summary.test(words))return
+  const subject=words.replace(period,'')
+  if(subject!==words && /^(?:mobiloversikt|mobiloversikten)$/.test(subject))return true
+  return ownRequests.some(rule=>rule.test(subject))
+}
+
 const specific=/\d|januar|februar|mars\b|april|mai\b|juni|juli|august|september|oktober|november|desember|igjen|utland|roaming|ubegrens|ikke\b|avbryt|bytt|si opp|oppsig|kundeservice|opprett|sperr|glemt|betalt|forfall|vilkår|passord|andre|alle kund/
 export function overviewTopics(q:string):Topic[]{
+  const own=overviewScope(q)
+  if(own!==undefined)return own?[...topics]:[]
   if(specific.test(q)||/avslutt|vil ha|trenger|bestill|kanseller|mistet|dekning|esim|simkort/.test(q))return []
-  if(/mobiloversikt|oppsummering av mobilen|oppsummer.*(?:mobil|ab+on|konto|forbruk)|(?:full|samlet|hele) oversikt.*(?:mobil|konto)/.test(q))return [...topics]
   const selected:Topic[]=[]
   if(/hva (?:har|betaler) jeg|hva koster (?:pakken|abonnementet)|hvor mye betaler jeg|hvilk\w* (?:mobil)?ab\w*ment har jeg|pakken min|fastpris|månedspris|ab\w*mentet mitt/.test(q))selected.push('current')
   if(/databruk|forbruk|bruk(?:er|te) jeg|data jeg bruker|datamengde|hvor mye bruker jeg|jeg bruker.*data|surfer jeg/.test(q))selected.push('usage')

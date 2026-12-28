@@ -6,7 +6,7 @@ from pathlib import Path
 import httpx
 
 from .billing import PLANS
-from .firewall import TOOLS, screen
+from .firewall import TOOLS, screen, overview_scope
 from .guide import lookup, unlimited
 
 CATALOGUE = json.loads(Path(__file__).with_name("catalogue.json").read_text(encoding="utf8"))
@@ -22,9 +22,18 @@ TERMINATION = json.loads(Path(__file__).with_name("termination.json").read_text(
 DECLINE = re.compile(json.loads(Path(__file__).with_name("decline.json").read_text(encoding="utf8")), re.I)
 
 
+SWITCH = re.compile(
+    r"(?:(?:kan|kunne) (?:jeg|du|dere) (?:få )?|jeg (?:vil|ønsker|skal) (?:gjerne )?(?:å )?)?"
+    r"(?:bytt(?:e)?|gå over|endre|oppgrader(?:e)?|nedgrader(?:e)?|skift(?:e)?|få|ha) "
+    r"(?:(?:meg|(?:mobil)?abonnementet(?: mitt)?|pakken(?: min)?) )?(?:til )?20\s*(?:gb|gigabyte)[.!?]*")
+NO_SWITCH = re.compile(
+    r"\bikke (?:å )?(?:bytt(?:e)?|gå over|endre|skifte|ha 20\s*(?:gb|gigabyte))\b|"
+    r"\b(?:nei takk|behold(?:e)? (?:det jeg har|pakken min|abonnementet mitt))\b", re.I)
+
+
 def declines(message):
     """A clear "no thanks". Code may withdraw an offer on this, never create one."""
-    return bool(DECLINE.search(message))
+    return bool(DECLINE.search(message) or NO_SWITCH.search(message))
 
 
 def local(message, context):
@@ -69,9 +78,13 @@ def choose(message):
         elif re.search(TERMINATION["period"], query):
             key = "duration"
         return "guide", TERMINATION[key], "Oppsigelse"
-    if re.fullmatch(r"(?:jeg vil )?bytt(?:e)? til 20\s*gb[.!?]*", query):
+    if overview_scope(query):
+        return "current", "", "Mobiloversikt"
+    if NO_SWITCH.search(query):
+        return "decline", "", "lokal"
+    if SWITCH.fullmatch(query):
         return "compare", "", "Bytteforespørsel"
-    if re.search(r"\bdekning(?:en)? til hytta\b", query):
+    if re.search(r"\b(?:mobil)?dekning(?:en)?\b", query):
         return "guide", "Jeg kan ikke sjekke lokal dekning her. Se operatørens dekningskart for området.", "lokal"
     context = lookup(message)
     if unlimited(message):

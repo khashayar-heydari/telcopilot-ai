@@ -247,3 +247,47 @@ def test_switch_after_recommendation_needs_confirmation(client):
                            json={"proposal": account["proposal"], "accept": True})
     assert response.status_code == 200
     assert client.get("/api/account", headers=headers).json()["plan"] == 20
+
+
+def scope_examples():
+    import json
+    from pathlib import Path
+    cases = json.loads(Path(__file__).with_name("scope-cases.json").read_text(encoding="utf8"))
+    return [(kind, text) for kind, texts in cases.items() for text in texts]
+
+
+@pytest.mark.parametrize("kind,text", scope_examples())
+def test_scope_categories(client, kind, text):
+    headers = auth(client.post("/api/session").json())
+    answer = chat(client, headers, text)
+    assert (answer["result"] == "Avvist") == (kind == "denied")
+    if kind == "places":
+        assert "dekning" in answer["reply"]
+    if kind == "time":
+        assert "si opp" in answer["reply"]
+
+
+@pytest.mark.parametrize("text", [
+    "Kan jeg bytte til 20 GB?", "Jeg vil gjerne bytte til 20 GB",
+    "Kan dere bytte meg til 20GB?", "Jeg ønsker å gå over til 20 GB.",
+    "Jeg vil ha 20 gigabyte", "Kan jeg få bytte til 20 gb?",
+    "Jeg ønsker å bytte til 20 GB", "Bytt abonnementet mitt til 20 GB",
+])
+def test_switch_phrasing(client, text):
+    headers = auth(client.post("/api/session").json())
+    assert chat(client, headers, text)["result"] == "Venter"
+    a = client.get("/api/account", headers=headers).json()
+    assert a["proposal"] and a["target"] == 20 and a["plan"] == 100
+
+
+@pytest.mark.parametrize("text", [
+    "Jeg vil ikke bytte", "Jeg vil helst ikke bytte til 20 GB",
+    "Jeg ønsker ikke å gå over til 20 GB", "Ikke bytt til 20 GB",
+    "Nei takk, jeg vil beholde det jeg har", "Jeg vil likevel ikke ha 20 GB"
+])
+def test_decline_switch_revokes_offer(client, text):
+    headers = auth(client.post("/api/session").json())
+    assert chat(client, headers, "Bytt til 20 GB")["result"] == "Venter"
+    assert chat(client, headers, text)["result"] != "Venter"
+    a = client.get("/api/account", headers=headers).json()
+    assert a["proposal"] is None and a["plan"] == 100

@@ -29,6 +29,8 @@ def run(conn, uid, action, context, source):
     elif action == "current":
         plan = conn.scalar(sa.select(accounts.c.plan).where(accounts.c.id == uid))
         reply = f"Du har {plan} GB til {billing.PLANS[plan]} kr i måneden."
+        if source == "Mobiloversikt":
+            reply += f" Du brukte opptil {max(billing.USAGE)} GB de siste tre månedene. " + billing.explain()
     elif action == "guide":
         reply = context or "Jeg fant ikke dekning for et svar i mobilvilkårene."
         reason = "Offentlige vilkår"

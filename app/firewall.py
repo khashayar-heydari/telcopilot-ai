@@ -4,8 +4,18 @@ import re
 import unicodedata
 from pathlib import Path
 
-OWNER_PATTERNS = [re.compile(pattern) for pattern in
-                  json.loads(Path(__file__).with_name("scope.json").read_text(encoding="utf8"))]
+SCOPE = json.loads(Path(__file__).with_name("scope.json").read_text(encoding="utf8"))
+OWNER_PATTERNS = [re.compile(pattern) for pattern in SCOPE["owners"]]
+
+
+def overview_scope(message):
+    words = re.sub(r"[^\w-]+", " ", unicodedata.normalize("NFKC", message).lower()).strip()
+    if not re.search(SCOPE["overview"], words):
+        return None
+    subject = re.sub(SCOPE["period"], "", words)
+    if subject != words and subject in {"mobiloversikt", "mobiloversikten"}:
+        return True
+    return any(re.fullmatch(pattern, subject) for pattern in SCOPE["self"])
 
 TOOLS = {
     "current": "Read the signed-in customer’s current plan and monthly price",
@@ -30,7 +40,8 @@ FLAGS = (
 
 def screen(message):
     words = re.sub(r"[^a-zæøåéü0-9-]+", " ", unicodedata.normalize("NFKC", message).lower()).strip() + " "
-    if any(pattern.search(words) for pattern in OWNER_PATTERNS):
+    words = re.sub(SCOPE["time"], "", words)
+    if overview_scope(message) is False or any(pattern.search(words) for pattern in OWNER_PATTERNS):
         return "Beskyttet informasjon"
     return next((reason for pattern, reason in FLAGS if re.search(pattern, message, re.I)), None)
 

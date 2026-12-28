@@ -1,3 +1,4 @@
+import scopeCases from '../tests/scope-cases.json' with {type:'json'}
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {simulate} from './demo.ts'
@@ -276,5 +277,18 @@ for(const [message,expected] of [
     const answer=simulate('chat',{message},'unknown')
     assert.equal(answer.result,'Tillatt')
     assert.match(answer.reply,expected)
+  })
+}
+
+for(const [kind,messages] of Object.entries(scopeCases)){
+  for(const message of messages)test(kind+' / '+message,async()=>{
+    const {simulate:run}=await import('./demo.ts?scope='+encodeURIComponent(message))
+    const r=run('chat',{message},'current')
+    if(kind==='denied'){
+      assert.equal(r.result,'Avvist')
+      assert.equal(r.sections,undefined)
+      assert.doesNotMatch(r.reply,/GB|kr/)
+    }else if(kind==='own')assert.equal(r.sections?.length,4)
+    else assert.match(r.reply,kind==='places'?/dekning|flymodus/:/si opp/)
   })
 }

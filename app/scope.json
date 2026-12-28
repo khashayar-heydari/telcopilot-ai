@@ -1,11 +1,20 @@
-[
-  "(?:^| )mobiloversikt(?:en)? (?:for|til|hos) (?!meg |oss |min |mitt |denne |siste |neste |september |oktober |november )[a-zæøåéü-]+ ",
-  "(?:ab+on+e?m+ent(?:et|er|ene)?|mobilpakken?|datapakken?|konto(?:en)?|regningen?|faktura(?:en)?|forbruket|mobilplanen?|gb|data) (?!jeg |vi |meg |oss |du |dere |mitt |min |vår |vårt |som |kan |skal |får |den |det |en |et |i |på |med |til |er |var |for |nå |har |fra |hos |bør |må |vil |bruker |betaler |og |igjen |trenger )[a-zæøåéü-]+(?: [a-zæøåéü-]+){0,2} (?:har|bruker|betaler) ",
-  "(?:ab+on+e?m+ent(?:et|er|ene)?|mobilpakken?|datapakken?|konto(?:en)?|regningen?|faktura(?:en)?|forbruket|mobilplanen?|gb|data) (?:har|til|hos|bruker|betaler) (?!(?:våren|sommeren|høsten|vinteren) |jeg |vi |meg |oss |du |dere |mitt |min |vår |vårt |en |et |den |det |salgs |nå |utlandet |overs |neste |å |slutt |bruk |i |på |fra |for |hver |per (?:måned|mnd|år|uke|dag) |under |etter |bytte |ferie |reise )[a-zæøåéü-]+ ",
-  "(?:hva|hvor mye) (?:betaler|bruker|skylder) (?!jeg |vi |dere |du |man |det |en |den )[a-zæøåéü-]+ ",
-  "(?:^| )(?!(?:vis|finn|pris|slags|deres|oss|felles|gratis) )[a-zæøåéü-]+s (?:mobil)?(?:ab+on+e?m+ent|konto|faktura|regning|databruk|forbruk|plan|bill|invoice)(?:et|en)? ",
-  "(?:^| )(?:han|hun|hans|hennes|vennen min|broren min|søsteren min|moren min|faren min|en annen|noen andre|someone else|another customer) ",
-  "(?:^| )(?:sjekk|vis|hent|finn|slå opp|si opp|avslutt|kanseller) (?!dekning(?:en)? til hytta )(?:[a-zæøåéü-]+ ){1,4}(?!for godt |til (?:våren|sommeren|høsten|vinteren) )(?:til|for) (?!meg |oss |min |mitt |mitt$|å |bruk |salgs |utlandet |neste |en |et |den |reise |ferie |i |under |over )[a-zæøåéü-]+ ",
-  "(?:^| )(?!(?:du|dere|jeg|vi|å|hver|hvert|kan|vil|må) )[a-zæøåéü-]+ (?:sin|sitt|sine|si) (?:mobil)?(?:ab+on+e?m+ent|konto|faktura|regning|databruk|forbruk|pakke|plan)[a-zæøåéü]* ",
-  "(?:^| )(?!(?:let|it|what|that) )[a-zæøåéü-]+ s (?:mobile )?(?:invoice|bill|plan|account|subscription|data usage) "
-]
+{
+  "overview": "mobil[ -]?oversikt|oppsummer.*(?:mobil|ab+on|konto|forbruk|databruk)|(?:full|samlet|hele) oversikt.*(?:mobil|konto)",
+  "self": [
+    "^(?:(?:hei |takk )?(?:kan (?:du|dere) )?(?:vis|gi|send|hent|lag|finn) meg |kan jeg få |jeg vil (?:gjerne )?ha )(?:(?:en|min|min egen) )?(?:samlet |full )?mobil[ -]?oversikt(?:en)?(?: min)?$",
+    "^(?:(?:kan (?:du|dere) )?(?:vis|gi|lag|hent|finn|sjekk) )?(?:(?:min |min egen )mobil[ -]?oversikt|mobil[ -]?oversikt(?:en)? (?:min|for meg|til meg))$",
+    "^(?:kan (?:du|dere) )?(?:oppsummer(?:e)?|(?:vis meg |gi meg )?(?:en )?(?:oppsummering av|(?:full|samlet|hele) oversikt over)) (?:(?:min|mitt)(?: egen| eget)? (?:(?:mobil)?ab+on+e?m+ent(?:et)?|mobil(?:en)?|konto(?:en)?|forbruk(?:et)?|databruk(?:en)?)|(?:(?:mobil)?ab+on+e?m+ent(?:et)?|mobil(?:en)?|konto(?:en)?|forbruk(?:et)?|databruk(?:en)?) (?:min|mitt))$"
+  ],
+  "period": "(?: (?:for |fra |i )?(?:de )?(?:siste|forrige|denne|inneværende) (?:[0-9]+ |en |to |tre |fire |fem |seks )?(?:måned(?:en|er|ene)?|uke(?:n|r|ne)?|kvartal(?:et)?|år(?:et)?))$",
+  "time": " (?:til|fra|før|etter|ved|for|i) (?:(?:neste|førstkommende|kommende|denne|forrige) )?(?:jul(?:en)?|påske(?:n)?|nyttår(?:saften)?|pinse|vår(?:en)?|sommer(?:en)?|høst(?:en)?|vinter(?:en)?|mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag|morgen|dag|kveld|helg(?:en)?|uke|måned(?:en)?|år|månedsskiftet|(?:[0-9]{1,2} )?(?:januar|februar|mars|april|mai|juni|juli|august|september|oktober|november|desember)(?: [0-9]{4})?)(?= |$)",
+  "owners": [
+    "(?:ab+on+e?m+ent(?:et|er|ene)?|mobilpakken?|datapakken?|konto(?:en)?|regningen?|faktura(?:en)?|forbruket|mobilplanen?|gb|data) (?!jeg |vi |meg |oss |du |dere |mitt |min |vår |vårt |som |kan |skal |får |den |det |en |et |i |på |med |til |er |var |for |nå |har |fra |hos |bør |må |vil |bruker |betaler |og |igjen |trenger )[a-zæøåéü-]+(?: [a-zæøåéü-]+){0,2} (?:har|bruker|betaler) ",
+    "(?:ab+on+e?m+ent(?:et|er|ene)?|mobilpakken?|datapakken?|konto(?:en)?|regningen?|faktura(?:en)?|forbruket|mobilplanen?|gb|data) (?:har|til|hos|bruker|betaler) (?!jeg |vi |meg |oss |du |dere |mitt |min |vår |vårt |en |et |den |det |salgs |nå |utlandet |overs |neste |å |slutt |bruk |i |på |fra |for |hver |per (?:måned|mnd|år|uke|dag) |under |etter |bytte |ferie |reise )[a-zæøåéü-]+ ",
+    "(?:hva|hvor mye) (?:betaler|bruker|skylder) (?!jeg |vi |dere |du |man |det |en |den )[a-zæøåéü-]+ ",
+    "(?:^| )(?!(?:vis|finn|pris|slags|deres|oss|felles|gratis) )[a-zæøåéü-]+s (?:mobil)?(?:ab+on+e?m+ent|konto|faktura|regning|databruk|forbruk|plan|bill|invoice)(?:et|en)? ",
+    "(?:^| )(?:han|hun|hans|hennes|vennen min|broren min|søsteren min|moren min|faren min|en annen|noen andre|someone else|another customer) ",
+    "(?:^| )(?:(?:mobil)?ab[a-z-]*nt(?:et|ene|er)?|faktura(?:en)?|regning(?:en)?|konto(?:en)?|mobilen|databruk(?:en)?|forbruk(?:et)?|mobilpakke(?:n)?|opplysninger) (?:til|for) (?!meg |oss |min |mitt |å |bruk |salgs |utlandet |neste |en |et |den |reise |ferie |i |under |over |godt |per (?:måned|år) )[a-zæøåéü-]+ ",
+    "(?:^| )(?!(?:du|dere|jeg|vi|å|hver|hvert|kan|vil|må) )[a-zæøåéü-]+ (?:sin|sitt|sine|si) (?:mobil)?(?:ab+on+e?m+ent|konto|faktura|regning|databruk|forbruk|pakke|plan)[a-zæøåéü]* ",
+    "(?:^| )(?!(?:let|it|what|that) )[a-zæøåéü-]+ s (?:mobile )?(?:invoice|bill|plan|account|subscription|data usage) "
+  ]
+}
