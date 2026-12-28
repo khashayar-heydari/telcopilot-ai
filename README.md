@@ -103,13 +103,16 @@ The Worker in [server/index.mjs](server/index.mjs) adds an opt-in **Bruk OpenAI 
 checkbox when the server has both a secret and a quota database. The static build stays local.
 This is separate from the FastAPI tool router. Only use fictional questions.
 
-- On eligible questions, the browser sends the current question, up to two earlier questions
-  from this mode, and the simulated plan size. Toggling the option clears that context.
-- The server builds fictional facts and requests a Norwegian answer from gpt-4.1-mini
-  with structured output and storage disabled. There are no tools on this request.
-  The server replaces placeholders with known facts and rejects raw digits and unknown keys.
-  This reduces numerical mistakes. It cannot ensure that a model chose the right fact or
-  phrased a policy correctly. The text filter can also miss personal information.
+- With online replies selected, eligible messages include the previous question and
+  displayed answer from that mode, even when calculated locally. Toggling modes, access
+  denials and account decisions clear that context. Both turns are untrusted user data.
+- The model selects up to four approved Norwegian sentences. The server checks each
+  entire sentence against the permitted set for the current plan, then substitutes facts.
+  Unapproved text, including a mix of valid and invalid sentences, triggers a local fallback.
+  No model tools are available. A valid sentence can still be irrelevant to the question.
+- Explicit mobile summaries use a shared self-request grammar. A request with an
+  unrecognized subject is denied. The grammar can reject valid wording. It cannot
+  authenticate a real customer.
 - Switching plans and creating cases still use the existing confirmation paths. On an API
   failure, invalid response or exhausted quota, the local result remains available.
 - An atomic D1 counter allows **30 attempts total per UTC day** across all visitors.

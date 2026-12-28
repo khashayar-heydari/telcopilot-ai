@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import {generate,clearQuestions} from './cloud'
+import {generate,clearQuestions,remember} from './cloud'
 import {overviewTopics,planOverview,composeOverview} from './overview'
 import {simulate,restricted,recordGeneration} from "./demo"
 const demo = import.meta.env.MODE === "demo"
@@ -10,7 +10,7 @@ export type Account = {
   target:number, cost:number, expires:number
 }
 export type Entry = {id:number,at:string,action:string,result:string,reason:string}
-export type Reply = {localOnly?:boolean,sections?:{title:string,text:string}[],packages?:[number,number][],choices?:string[],confirmTicket?:boolean,reply:string,source?:string,result?:string}
+export type Reply = {sections?:{title:string,text:string}[],packages?:[number,number][],choices?:string[],confirmTicket?:boolean,reply:string,source?:string,result?:string}
 
 let tokens: {customer:string,reviewer:string}
 export async function start(){
@@ -19,28 +19,39 @@ export async function start(){
   if(!res.ok) throw Error('Kunne ikke starte demoen.')
   tokens = await res.json()
 }
-export async function api<T>(path:string, body?:object):Promise<T>{
+export async function api<T>(path:string,body?:object):Promise<T>{
+  if(demo && path==='chat' && body && 'message' in body){
+    const online='online' in body && body.online===true
+    const message=String(body.message)
+    if(!online || restricted(message))clearQuestions()
+    const answer=await request<Reply>(path,body)
+    // Record the actual displayed reply regardless of which route produced it.
+    if(online && answer.result!=='Avvist')remember(message,answer.reply)
+    else clearQuestions()
+    return answer as T
+  }
+  return request<T>(path,body)
+}
+
+async function request<T>(path:string, body?:object):Promise<T>{
   if(demo){
     if(path==='chat' && body && 'message' in body){
       const online='online' in body && body.online===true
       if(restricted(String(body.message))){
-        clearQuestions()
         return {...simulate(path,body,'deny') as Reply,source:'Tilgangskontroll'} as T
       }
       const {classify}=await import('./localModel')
       const intent=await classify(String(body.message))
       const answer=simulate(path,body,intent) as Reply
-      if(online && !answer.localOnly && !answer.packages && !answer.sections && !answer.choices &&
+      if(online && !answer.packages && !answer.sections && !answer.choices &&
           !answer.confirmTicket && ['Tillatt','Uavklart'].includes(answer.result??'') &&
           !/bytt|avbryt|angre|si opp|oppsig|avslutt|sperr|bekreft|opprett|ikke ha|vil ikke|passord|puk|pin.?kod|betalings|mistet/i.test(String(body.message))){
         const account=simulate('account') as Account
         const generated=await generate(String(body.message),account.plan)
         recordGeneration(!!generated)
         if(generated)return generated as T
-        clearQuestions()
         return {...answer,source:'Lokalt svar · OpenAI utilgjengelig eller svar avvist'} as T
       }
-      if(online)clearQuestions()
       const unresolved=answer.result==='Uavklart' && answer.reply.startsWith('Hva vil du vite mer')
       const accountQuestion=unresolved && /mobil|abonn|pris|kroner|bruk|faktura|betale|pakke|data|kost|penger|økonomi/i.test(String(body.message))
       if(answer.sections||accountQuestion){

@@ -6,19 +6,20 @@ export async function available(){
     return response.ok && (await response.json()).enabled===true
   }catch{return false}
 }
-let questions:string[]=[]
-export function clearQuestions(){questions=[]}
+let previous:{question:string,answer:string}|undefined
+export function clearQuestions(){previous=undefined}
+export function remember(question:string,answer:string){
+  previous={question,answer}
+}
 
 export async function generate(question:string,plan:number):Promise<Reply|undefined>{
   if(restricted(question))return
-  const recent=[...questions.slice(-2),question]
   try{
     const response=await fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({questions:recent,plan}),signal:AbortSignal.timeout(15000)})
+      body:JSON.stringify({questions:[question],previous,plan}),signal:AbortSignal.timeout(15000)})
     if(!response.ok)return
     const {answer}=await response.json()
     if(typeof answer!=='string'||!answer.trim())return
-    questions=recent
     return {reply:answer,source:'OpenAI',result:'Lesesvar'}
   }catch{return}
 }

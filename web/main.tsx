@@ -110,7 +110,7 @@ function App(){
               <input aria-label="Melding" value={input} maxLength={600} onChange={e=>setInput(e.target.value)} placeholder="Skriv en melding …"/>
               <button aria-label="Send" disabled={busy||!input.trim()}><ArrowUp size={20}/></button>
             </form>
-            <small>Bruk kun oppdiktede opplysninger. {online?'Spørsmålet, inntil to tidligere spørsmål i denne modusen og demopakken kan sendes til OpenAI. Svar kan inneholde feil.':account.mode==='OpenAI'?'Meldinger sendes til OpenAI.':account.mode==='Lokal AI-demo'?'MiniLM og en eventuell innebygd språkmodell tolker spørsmål lokalt. Første melding laster ca. 41 MB. Meldinger blir i nettleseren.':'Lokale regler er aktive.'}</small>
+            <small>Bruk kun oppdiktede opplysninger. {online?'Spørsmålet, forrige spørsmål og svar i denne modusen og demopakken kan sendes til OpenAI. Svar kan inneholde feil.':account.mode==='OpenAI'?'Meldinger sendes til OpenAI.':account.mode==='Lokal AI-demo'?'MiniLM og en eventuell innebygd språkmodell tolker spørsmål lokalt. Første melding laster ca. 41 MB. Meldinger blir i nettleseren.':'Lokale regler er aktive.'}</small>
           </section>}
         </div>
         <Summary account={account}/>

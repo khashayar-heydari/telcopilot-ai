@@ -122,7 +122,7 @@ function chat(text:string,intent:string|null){
     const reason=lower && lower<minimum?' Den neste mindre pakken har bare '+lower+' GB.':''
     lastSize=previousSize
     needs=previousNeeds
-    return {...answer('Anbefaling','Du brukte '+account.usage.join(', ')+' GB de siste tre månedene, med en topp på '+peak+' GB. '+previousSize+' GB er den rimeligste pakken som dekker både forbruket og behovet ditt.'+reason),localOnly:true}
+    return answer('Anbefaling','Du brukte '+account.usage.join(', ')+' GB de siste tre månedene, med en topp på '+peak+' GB. '+previousSize+' GB er den rimeligste pakken som dekker både forbruket og behovet ditt.'+reason)
   }
   if(!recommend && wantsCatalogue(q)){
     account.proposal=null

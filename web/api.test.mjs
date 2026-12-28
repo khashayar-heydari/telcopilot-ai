@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 
-test('Why after local advice stays grounded even with OpenAI enabled',async t=>{
+async function loadApi(){
   const bundle=await build({
     entryPoints:[new URL('./api.ts',import.meta.url).pathname],bundle:true,write:false,
     format:'esm',define:{'import.meta.env.MODE':'"demo"'},
@@ -11,10 +11,49 @@ test('Why after local advice stays grounded even with OpenAI enabled',async t=>{
     }}]
   })
   const {api}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
-  const fetch=t.mock.method(globalThis,'fetch',async()=>Response.json({answer:'Mangler kontekst'}))
+  return api
+}
+
+for(const [question,next] of [
+  ['Hva passer best for meg?','Hvorfor?'],
+  ['Vis meg alle abonnementene dere tilbyr','Hvilket av dem er smartest?'],
+  ['Gi meg en mobiloversikt','Hva betyr disse tallene?'],
+  ['Jeg trenger minst 30 GB og har maks 400 kr','Hva er forskjellen?'],
+  ['Abonnement?', 'Hva mener du med det?'],
+  ['Oktober?', 'Hva var alternativene igjen?'],
+  ['Jeg vil si opp abonnementet', 'Hvordan gjør jeg det?']
+]){
+  test('Online follow-up includes previous local exchange: '+next,async t=>{
+    const api=await loadApi()
+    const calls=[]
+    t.mock.method(globalThis,'fetch',async(_,options)=>{
+      calls.push(JSON.parse(options.body))
+      return Response.json({answer:'Modellsvar'})
+    })
+    const ask=message=>api('chat',{message,online:true})
+    const first=await ask(question)
+    assert.equal(calls.length,0)
+    await ask(next)
+    assert.equal(calls.length,1)
+    assert.deepEqual(calls[0].previous,{question,answer:first.reply})
+    assert.deepEqual(calls[0].questions,[next])
+  })
+}
+
+test('Context contains one completed turn and is cleared by an access denial',async t=>{
+  const api=await loadApi()
+  const calls=[]
+  t.mock.method(globalThis,'fetch',async(_,options)=>{
+    calls.push(JSON.parse(options.body))
+    return Response.json({answer:'Du har 100 GB til 699 kr/mnd.'})
+  })
   const ask=message=>api('chat',{message,online:true})
-  assert.match((await ask('Hva passer best for meg?')).reply,/20 GB/)
-  const why=await ask('Hvorfor?')
-  assert.equal(fetch.mock.callCount(),0)
-  assert.match(why.reply,/16 GB.*20 GB/)
+  await ask('Gi meg en mobiloversikt')
+  const answer=await ask('Hva betaler jeg?')
+  await ask('Er det mye?')
+  assert.deepEqual(calls[1].previous,{question:'Hva betaler jeg?',answer:answer.reply})
+  assert.equal((await ask('Karis mobiloversikt')).result,'Avvist')
+  await ask('Hva betaler jeg?')
+  assert.equal(calls.length,3)
+  assert.equal(calls[2].previous,undefined)
 })
