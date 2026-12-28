@@ -298,3 +298,15 @@ for(const [kind,messages] of Object.entries(scopeCases)){
     else assert.match(r.reply,kind==='places'?/dekning|flymodus/:/si opp/)
   })
 }
+
+test('A country name alone is not a travel question',async()=>{
+  const {simulate:run}=await import('./demo.ts?country')
+  for(const message of ['Hva er hovedstaden i Frankrike?','Hvor mange bor i Danmark?','Hvem er president i USA?']){
+    const r=run('chat',{message},'roaming')
+    assert.equal(r.result,'Uavklart',message)
+    assert.doesNotMatch(r.reply,/EU/,message)
+  }
+  for(const message of ['Kan jeg bruke mobilen i Spania?','Funker mobilen min i USA?','Hva med Italia?','Jeg skal til Thailand',
+    'Koster det ekstra i Sverige?','Er det gratis data i Frankrike?','Jeg er i Tyskland neste uke, går det bra?'])
+    assert.match(run('chat',{message}).reply,/EU\/EØS/,message)
+})

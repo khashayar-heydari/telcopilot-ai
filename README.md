@@ -137,10 +137,12 @@ First live test on the public demo, 28 December 2026, by Khashayar with gpt-6-lu
 | Funker mobilen min i USA? | Local | Correct |
 | Hva skjer med data jeg ikke bruker opp? | OpenAI | Correct |
 | Jeg syns jeg blar opp altfor mye, hva bør jeg gjøre? | Local | Unhelpful |
+| Hva er hovedstaden i Frankrike? | Local | OpenAI gave no answer, as intended. The local rule wrongly answered about roaming |
 
-Three of nine fell back, and the demo did not say why. The filter then rejected every digit,
+Four of ten fell back, and the demo did not say why. The filter then rejected every digit,
 including a correct “20 GB”. The current version accepts known amounts, reports the reason and
-has a clearer prompt. It has not been scored live yet. Nine questions do not measure accuracy.
+has a clearer prompt. A country name alone no longer triggers roaming advice.
+This version has not been scored live yet. Ten questions do not measure accuracy.
 
 To build, first follow the MiniLM instructions above to populate `web/dist`. Run
 `node server/build.mjs worker-dist /path/to/site/.openai/hosting.json` with Node 24.

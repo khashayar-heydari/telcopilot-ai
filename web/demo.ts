@@ -166,7 +166,10 @@ function chat(text:string,intent:string|null){
   }
   const cheaper=!declined&&ask(/koster (?:det )?mindre|betaler (?:jeg )?for mye|billig(?!st)|rimelig|spar[e ]|bespare|anbefal|sammenlign|dyrt|betale mindre|kutte|redusere|lavere pris|ned .*utgift|save money|cut.*cost/)
   const lookup=ask(/ab\w*ment|mobilpakke|mobilplan|datapakke/)
-  const travel=ask(/roaming|utland|\beu\b|eøs|reise|ferie|abroad|europa|spania|italia|frankrike|tyskland|sverige|danmark|usa|tyrkia|thailand/)
+  // A country name needs some sign of phone use, travel or a short follow-up.
+  const country=ask(/europa|spania|italia|frankrike|tyskland|sverige|danmark|usa|tyrkia|thailand/)&&
+    (ask(/mobil|telefon|data|surf|nett|abonn|pakke|dekning|bruke|funk|virk|ring|sms|kost|betal|ekstra|gratis|gjeld|jeg (?:er|skal|drar)|når jeg|^(?:og|enn|hva med|hva om)\b/)||q.split(' ').length<3)
+  const travel=country||ask(/roaming|utland|\beu\b|eøs|reise|ferie|abroad/)
   if(travel&&!bill){
     const domestic=ask(/spania|italia|frankrike|tyskland|sverige|danmark|finland|portugal|hellas|polen/)
     const outside=ask(/utenfor|usa|tyrkia|thailand/)
