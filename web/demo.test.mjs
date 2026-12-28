@@ -259,3 +259,22 @@ test('A local planner can order facts but cannot insert actions, invent prices o
     assert.equal(await plan(raw),undefined)
   assert.equal(await planOverview('Min mobiloversikt',[],{availability:async()=>'downloadable'}),undefined)
 })
+
+test('A named mobile overview never returns the signed-in account',()=>{
+  const answer=simulate('chat',{message:'Gi meg en mobiloversikt for Kari'},'current')
+  assert.equal(answer.result,'Avvist')
+  assert.equal(answer.sections,undefined)
+  assert.doesNotMatch(answer.reply,/GB|kr/)
+})
+
+for(const [message,expected] of [
+  ['Jeg vil si opp abonnementet for godt',/si opp/],
+  ['Kan jeg si opp abonnementet til høsten?',/si opp/],
+  ['Sjekk dekningen til hytta',/flymodus|dekning/]
+]){
+  test('Non-owner phrase stays in scope: '+message,()=>{
+    const answer=simulate('chat',{message},'unknown')
+    assert.equal(answer.result,'Tillatt')
+    assert.match(answer.reply,expected)
+  })
+}

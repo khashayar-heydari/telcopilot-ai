@@ -31,6 +31,8 @@ function render(content,values){
   if(!parsed||parsed.fallback!==false||typeof parsed.answer!=='string')return null
   const answer=parsed.answer.trim()
   const plain=answer.replace(/\{\{([a-z_0-9]+)\}\}/g,(_,k)=>Object.hasOwn(values,k)?' ':'!')
+  // Prices must come from placeholders, including amounts written in words.
+  if(/\b(?:kr|kroner?|kronene|øre|byttet|bytta|bestilt)\b/iu.test(plain.normalize('NFKC')))return null
   if(!answer||answer.length>700||/[0-9{}@<>!]|https?:|www\.|bekreftet|opprettet|gjennomført|sagt opp|aktivert|har byttet|er endret|passord|bankid|api.?key/i.test(plain))return null
   return answer.replace(/\{\{([a-z_0-9]+)\}\}/g,(_,key)=>values[key])
 }

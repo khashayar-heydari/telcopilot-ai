@@ -62,3 +62,16 @@ test('The 31st request is rejected even across sessions',async()=>{
   assert.equal(statuses.filter(status=>status===200).length,30)
   assert.equal(statuses.filter(status=>status===429).length,1)
 })
+
+test('Third-party mobile overviews are blocked before generation',async()=>{
+  const r=await handle(post(['Gi meg en mobiloversikt for Kari']),setup(),mock('Du har {{current}}.'))
+  assert.equal(r.status,400)
+})
+
+for(const phrase of ['Abonnementet ditt er nå byttet','Jeg har bestilt','ni kroner']){
+  test('Reject unsupported generated text: '+phrase,async()=>{
+    const r=await handle(post(),setup(),mock(phrase))
+    assert.equal(r.status,422)
+    assert.deepEqual(await r.json(),{fallback:true})
+  })
+}

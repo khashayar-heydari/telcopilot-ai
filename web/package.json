@@ -3,7 +3,7 @@
     "type": "module",
     "scripts": {
         "build": "tsc --noEmit && vite build",
-        "test": "node --test demo.test.mjs ../server/answer.test.mjs"
+        "test": "node --test demo.test.mjs api.test.mjs ../server/answer.test.mjs"
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.3.5",
@@ -16,5 +16,8 @@
         "tailwindcss": "^4.3.5",
         "typescript": "^5.9.3",
         "vite": "^7.3.8"
+    },
+    "devDependencies": {
+        "esbuild": "0.28.2"
     }
 }

@@ -10,7 +10,7 @@ export type Account = {
   target:number, cost:number, expires:number
 }
 export type Entry = {id:number,at:string,action:string,result:string,reason:string}
-export type Reply = {sections?:{title:string,text:string}[],packages?:[number,number][],choices?:string[],confirmTicket?:boolean,reply:string,source?:string,result?:string}
+export type Reply = {localOnly?:boolean,sections?:{title:string,text:string}[],packages?:[number,number][],choices?:string[],confirmTicket?:boolean,reply:string,source?:string,result?:string}
 
 let tokens: {customer:string,reviewer:string}
 export async function start(){
@@ -30,7 +30,7 @@ export async function api<T>(path:string, body?:object):Promise<T>{
       const {classify}=await import('./localModel')
       const intent=await classify(String(body.message))
       const answer=simulate(path,body,intent) as Reply
-      if(online && !answer.packages && !answer.sections && !answer.choices &&
+      if(online && !answer.localOnly && !answer.packages && !answer.sections && !answer.choices &&
           !answer.confirmTicket && ['Tillatt','Uavklart'].includes(answer.result??'') &&
           !/bytt|avbryt|angre|si opp|oppsig|avslutt|sperr|bekreft|opprett|ikke ha|vil ikke|passord|puk|pin.?kod|betalings|mistet/i.test(String(body.message))){
         const account=simulate('account') as Account

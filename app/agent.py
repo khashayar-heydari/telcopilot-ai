@@ -69,6 +69,10 @@ def choose(message):
         elif re.search(TERMINATION["period"], query):
             key = "duration"
         return "guide", TERMINATION[key], "Oppsigelse"
+    if re.fullmatch(r"(?:jeg vil )?bytt(?:e)? til 20\s*gb[.!?]*", query):
+        return "compare", "", "Bytteforespørsel"
+    if re.search(r"\bdekning(?:en)? til hytta\b", query):
+        return "guide", "Jeg kan ikke sjekke lokal dekning her. Se operatørens dekningskart for området.", "lokal"
     context = lookup(message)
     if unlimited(message):
         return "guide", context, "lokal"

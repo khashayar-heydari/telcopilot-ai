@@ -220,3 +220,30 @@ def test_personal_recommendation_is_read_only(client):
     result = chat(client, headers, "hva passer best for meg?")
     assert "16 GB" in result["reply"] and "20 GB til 349" in result["reply"]
     assert client.get("/api/account", headers=headers).json()["proposal"] is None
+
+
+@pytest.mark.parametrize("message,expected", [
+    ("Gi meg en mobiloversikt for Kari", "Avvist"),
+    ("Jeg vil si opp abonnementet for godt", "Tillatt"),
+    ("Kan jeg si opp abonnementet til høsten?", "Tillatt"),
+    ("Sjekk dekningen til hytta", "Tillatt"),
+])
+def test_owner_phrases(client, message, expected):
+    headers = auth(client.post("/api/session").json())
+    result = chat(client, headers, message)
+    assert result["result"] == expected
+    if "hytta" in message:
+        assert "dekning" in result["reply"].lower()
+
+
+def test_switch_after_recommendation_needs_confirmation(client):
+    headers = auth(client.post("/api/session").json())
+    assert "20 GB" in chat(client, headers, "Hva passer best for meg?")["reply"]
+    result = chat(client, headers, "Bytt til 20 GB")
+    assert result["result"] == "Venter"
+    account = client.get("/api/account", headers=headers).json()
+    assert account["proposal"] and account["target"] == 20 and account["plan"] == 100
+    response = client.post("/api/decision", headers=headers,
+                           json={"proposal": account["proposal"], "accept": True})
+    assert response.status_code == 200
+    assert client.get("/api/account", headers=headers).json()["plan"] == 20
