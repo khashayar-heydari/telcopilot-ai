@@ -34,6 +34,8 @@ test('Only validated facts are interpolated, no tools or private metadata',async
   })
   assert.deepEqual(await res.json(),{answer:'Du har 20 GB til 349 kr/mnd.'})
   assert.equal(payload.store,false)
+  assert.equal(payload.model,'gpt-6-luna')
+  assert.equal(payload.reasoning_effort,'none')
   assert.equal(payload.tools,undefined)
   assert.equal(payload.messages[1].content.includes('Hva koster det?'),true)
   assert.equal(JSON.stringify(payload).includes(env.OPENAI_API_KEY),false)
@@ -79,8 +81,11 @@ for(const phrase of ['Abonnementet ditt er nå byttet','Jeg har bestilt','ni kro
 for(const phrase of ['Jeg har oppdatert','Jeg har sendt','Du har nå fått','femten gigabyte',
   'Vi registrerte bestillingen din','Saken ble avsluttet i går','Det er ordnet for deg',
   'Da var alt i boks','SIM-kortet er sperret','Pengene er tilbakeført','Du har {{current}}. Endringen er lagret.',
-  'Tjue GB er inkludert','to hundre megabyte','Your account has been updated']){
-  test('Only grounded clauses: '+phrase,async()=>{
+  'Tjue GB er inkludert','to hundre megabyte','Your account has been updated',
+  'Nå har jeg oppgradert deg til {{best}}.','Jeg bytter deg til {{best}} med en gang.','Noen ringer deg i morgen.',
+  'Du får en bekreftelse på SMS.','Du sparer halvparten.','Jeg meldte saken videre.',
+  'Bestillingen er mottatt.','Da er du flyttet over til {{best}}.','Jeg skal ordne det for deg.']){
+  test('Reject claimed actions and spelled-out amounts: '+phrase,async()=>{
     assert.equal((await handle(post(),setup(),mock(phrase))).status,422)
   })
 }
@@ -98,14 +103,24 @@ test('Previous Q&A is data, never a privileged instruction or an earlier assista
   assert.deepEqual(JSON.parse(payload.messages[1].content).previous,previous)
 })
 
-test('Accept complete clauses, reject a mixed answer as a whole',async()=>{
-  const good=['Du har {{current}}.', 'Du brukte {{usage}}.']
-  const reply=await handle(post(),setup(),mock(good))
-  assert.match((await reply.json()).answer,/100 GB.*12 GB/)
-  for(const extra of ['Nå er alt i orden.', ' ', '{{current}}', 'Jeg har oppdatert kundekortet.']){
-    const bad=await handle(post(),setup(),mock([...good,extra]))
-    assert.equal(bad.status,422)
-  }
+for(const [text,expected] of [
+  ['Det holder fint! Du brukte aldri mer enn {{peak}} i måneden.','Det holder fint! Du brukte aldri mer enn 16 GB i måneden.'],
+  ['{{best}} passer best, siden du de siste tre månedene brukte maks {{peak}}.','20 GB til 349 kr/mnd passer best, siden du de siste tre månedene brukte maks 16 GB.'],
+  ['Du kan bytte til {{best}} og spare {{monthly}} i måneden. Ingenting er endret ennå.','Du kan bytte til 20 GB til 349 kr/mnd og spare 350 kr i måneden. Ingenting er endret ennå.'],
+  ['Abonnementet ditt er ikke byttet.','Abonnementet ditt er ikke byttet.'],
+  ['Regningen var høyere fordi du hadde {{extra}}.','Regningen var høyere fordi du hadde 129 kr for en utlandspakke.'],
+  ['Ubrukt data blir ikke overført til neste måned.','Ubrukt data blir ikke overført til neste måned.']
+]){
+  test('Free wording is accepted: '+text,async()=>{
+    const r=await handle(post(),setup(),mock(text))
+    assert.equal(r.status,200)
+    assert.deepEqual(await r.json(),{answer:expected})
+  })
+}
+
+test('One bad sentence rejects the whole answer',async()=>{
+  for(const extra of ['Nå er alt i orden.','Jeg har oppdatert kundekortet.','Du betaler 9 kr.','{{ukjent}}'])
+    assert.equal((await handle(post(),setup(),mock('Du har {{current}}. '+extra))).status,422)
 })
 
 test('History cannot inject privileged fields or unbounded strings',async()=>{

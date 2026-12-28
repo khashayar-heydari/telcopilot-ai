@@ -15,6 +15,10 @@ def withdraw(conn, uid):
 
 def run(conn, uid, action, context, source):
     result, reason = "Tillatt", "Egen konto"
+    if action == "unknown" and source == "Mobiloversikt":
+        record(conn, uid, action, "Uavklart", "Trenger avklaring")
+        return {"reply": "Jeg kan bare vise din egen oversikt. Trykk på knappen hvis du vil se den.",
+                "source": source, "result": "Uavklart", "choices": ["Vis min mobiloversikt"]}
     if action == "unknown":
         result, reason = "Uavklart", "Ukjent forespørsel"
         reply = "Jeg kan hjelpe med pris, siste faktura, mobilvilkår og kontakt med kundeservice."

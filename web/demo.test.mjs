@@ -289,6 +289,12 @@ for(const [kind,messages] of Object.entries(scopeCases)){
       assert.equal(r.sections,undefined)
       assert.doesNotMatch(r.reply,/GB|kr/)
     }else if(kind==='own')assert.equal(r.sections?.length,4)
+    else if(kind==='unclear'){
+      assert.equal(r.result,'Uavklart')
+      assert.equal(r.sections,undefined)
+      assert.doesNotMatch(r.reply,/GB|kr\b/)
+      assert.equal(run('chat',{message:r.choices[0]}).sections?.length,4)
+    }
     else assert.match(r.reply,kind==='places'?/dekning|flymodus/:/si opp/)
   })
 }

@@ -57,3 +57,10 @@ test('Context contains one completed turn and is cleared by an access denial',as
   assert.equal(calls.length,3)
   assert.equal(calls[2].previous,undefined)
 })
+
+test('A generated answer says that nothing was changed',async t=>{
+  const api=await loadApi()
+  t.mock.method(globalThis,'fetch',async()=>Response.json({answer:'Du har 100 GB til 699 kr/mnd.'}))
+  const r=await api('chat',{message:'Hva betaler jeg?',online:true})
+  assert.equal(r.source+' · '+r.result,'OpenAI-svar · ingen endringer er gjort')
+})

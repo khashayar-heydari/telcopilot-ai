@@ -265,6 +265,12 @@ def test_scope_categories(client, kind, text):
         assert "dekning" in answer["reply"]
     if kind == "time":
         assert "si opp" in answer["reply"]
+    if kind == "own":
+        assert answer["result"] == "Tillatt" and "100 GB" in answer["reply"]
+    if kind == "unclear":
+        assert answer["result"] == "Uavklart" and "GB" not in answer["reply"]
+        follow_up, = answer["choices"]
+        assert "100 GB" in chat(client, headers, follow_up)["reply"]
 
 
 @pytest.mark.parametrize("text", [

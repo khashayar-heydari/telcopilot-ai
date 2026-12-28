@@ -20,6 +20,6 @@ export async function generate(question:string,plan:number):Promise<Reply|undefi
     if(!response.ok)return
     const {answer}=await response.json()
     if(typeof answer!=='string'||!answer.trim())return
-    return {reply:answer,source:'OpenAI',result:'Lesesvar'}
+    return {reply:answer,source:'OpenAI-svar',result:'ingen endringer er gjort'}
   }catch{return}
 }

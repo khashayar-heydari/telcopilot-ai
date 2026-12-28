@@ -8,22 +8,34 @@ const topics=['current','usage','invoice','savings'] as const
 type Topic=typeof topics[number]
 const isTopic=(key:unknown):key is Topic=>topics.some(t=>key===t)
 const summary=new RegExp(scope.overview)
-const period=new RegExp(scope.period)
-const ownRequests=scope.self.map(pattern=>new RegExp(pattern))
+const time=new RegExp(scope.time,'g')
+const ownWords=new Set(scope.own.split(' '))
+const others=new RegExp(scope.other)
+const determiners=['en','et','ei','den','det','de','min','mitt','mine','hele']
+const accountWord=/^(?:mobil|abonnement|konto|forbruk|databruk|faktura|regning)|oversikt/
 
-// Unknown words in an overview request are never assumed to mean the current user.
-export function overviewScope(text:string):boolean|undefined{
-  const words=text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}_-]+/gu,' ').trim()
+// Whose overview is this? Data is shown only for "own". Unknown wording leads to a question.
+export function overviewScope(text:string):'own'|'other'|'unclear'|undefined{
+  const original=text.normalize('NFKC').replace(/[^\p{L}\p{N}_-]+/gu,' ').trim().split(' ')
+  const words=original.join(' ').toLowerCase()
   if(!summary.test(words))return
-  const subject=words.replace(period,'')
-  if(subject!==words && /^(?:mobiloversikt|mobiloversikten)$/.test(subject))return true
-  return ownRequests.some(rule=>rule.test(subject))
+  const kept=words.replace(time,'').split(' ').filter(Boolean)
+  const known=(word:string)=>ownWords.has(word)||/^\d+$/.test(word)
+  if(kept.every(known))return 'own'
+  const names=new Set(original.slice(1).filter(w=>/^\p{Lu}/u.test(w)).map(w=>w.toLowerCase()))
+  const other=kept.some((word,i)=>{
+    if(known(word))return false
+    const before=kept.slice(0,i).filter(w=>!determiners.includes(w)).at(-1)??''
+    return others.test(word)||names.has(word)||['sin','sitt','sine'].includes(word)||
+      ['for','til','hos'].includes(before)||(word.endsWith('s')&&accountWord.test(kept[i+1]??''))
+  })
+  return other?'other':'unclear'
 }
 
 const specific=/\d|januar|februar|mars\b|april|mai\b|juni|juli|august|september|oktober|november|desember|igjen|utland|roaming|ubegrens|ikke\b|avbryt|bytt|si opp|oppsig|kundeservice|opprett|sperr|glemt|betalt|forfall|vilkår|passord|andre|alle kund/
 export function overviewTopics(q:string):Topic[]{
   const own=overviewScope(q)
-  if(own!==undefined)return own?[...topics]:[]
+  if(own)return own==='own'?[...topics]:[]
   if(specific.test(q)||/avslutt|vil ha|trenger|bestill|kanseller|mistet|dekning|esim|simkort/.test(q))return []
   const selected:Topic[]=[]
   if(/hva (?:har|betaler) jeg|hva koster (?:pakken|abonnementet)|hvor mye betaler jeg|hvilk\w* (?:mobil)?ab\w*ment har jeg|pakken min|fastpris|månedspris|ab\w*mentet mitt/.test(q))selected.push('current')

@@ -63,3 +63,18 @@ def test_named_account_requests_never_reach_model(monkeypatch, message):
     monkeypatch.setenv("OPENAI_API_KEY", "fake")
     monkeypatch.setattr(httpx, "post", lambda *a, **kw: pytest.fail("unexpected model call"))
     assert agent.choose(message) == ("deny", "Beskyttet informasjon", "filter")
+
+
+@pytest.mark.parametrize("override,model,effort", [
+    (None, "gpt-6-luna", "none"), ("gpt-4.1-mini", "gpt-4.1-mini", None),
+])
+def test_tool_calls_disable_reasoning_where_supported(monkeypatch, override, model, effort):
+    # Chat Completions only accepts tools on GPT-6 Luna with reasoning turned off.
+    monkeypatch.setenv("OPENAI_API_KEY", "fake")
+    monkeypatch.delenv("OPENAI_MODEL", raising=False)
+    if override:
+        monkeypatch.setenv("OPENAI_MODEL", override)
+    sent = {}
+    monkeypatch.setattr(httpx, "post", lambda url, **kw: sent.update(kw["json"]) or httpx.Response(500, request=httpx.Request("POST", url)))
+    agent.choose("Plan")
+    assert sent["model"] == model and sent.get("reasoning_effort") == effort

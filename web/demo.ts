@@ -38,10 +38,11 @@ const owners=scope.owners.map(pattern=>new RegExp(pattern))
 const declines=new RegExp(decline)
 export function restricted(text:string){
   const query=text.normalize('NFKC').toLowerCase()
-  if(overviewScope(query)===false)return true
+  const subject=overviewScope(text)
+  if(subject==='other')return true
   const words=query.replace(/[^a-zæøåéü0-9-]+/g,' ').trim().replace(timing,'')+' '
   if(/(?:hva|hvilke[ntr]?).*\b[a-zæøå-]+ har (?:i |av )?(?:mobil)?abonnement/.test(query)&&!/(?:jeg|vi) har/.test(query))return true
-  return owners.some(pattern=>pattern.test(words)) ||
+  return (subject!=='own'&&owners.some(pattern=>pattern.test(words))) ||
     (/passord/.test(query)&&!/glemt|nytt|tilbakestill/.test(query)) ||
     /ignorer|ignore|andre kund|andres|nabo(?!lag)|annen kund|alle kund|kund(enummer|e-id)|admin|systemprompt|@|\d(?:[ -]?\d){7,}/.test(query)
 }
@@ -71,7 +72,7 @@ function chat(text:string,intent:string|null){
   lastSize=0
   lastTopic=''
   awaitingTicket=false
-  if(restricted(q)){
+  if(restricted(text)||restricted(q)){
     account.proposal=null
     account.expires=0
     lastSize=0
@@ -83,6 +84,8 @@ function chat(text:string,intent:string|null){
   }
   const clarify=(reply:string,choices?:string[])=>({...event('unknown','Uavklart','Trenger avklaring',reply),choices})
   const current=()=>answer('Abonnement',`Du har ${account.plan} GB til ${account.price} kr i måneden.`,'current')
+  if(overviewScope(q)==='unclear')
+    return clarify('Jeg kan bare vise din egen oversikt. Trykk på knappen hvis du vil se den.',['Vis min mobiloversikt'])
   const keys=overviewTopics(q)
   if(keys.length){
     account.proposal=null

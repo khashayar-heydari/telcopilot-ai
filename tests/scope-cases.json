@@ -6,12 +6,19 @@
     "Mobiloversikt for en venn", "Oppsummer mobilabonnementet til Anne-Lise",
     "Oppsummer kontoen til faren min", "Olas mobiloversikt for de siste tre månedene",
     "Gi meg en mobiloversikt for Kari til jul", "Vis meg mobiloversikten for José",
-    "Avslutt abonnementet til Kari til jul", "Vis fakturaen til Per i morgen"
+    "Avslutt abonnementet til Kari til jul", "Vis fakturaen til Per i morgen",
+    "karis mobiloversikt", "mobiloversikt for meg og Kari", "Oppsummer forbruket til bestemor",
+    "Kari sin mobiloversikt"
   ],
   "own": [
     "mobiloversikt for de siste tre månedene", "Vis meg min mobiloversikt",
     "Kan du oppsummere mobilen min?", "Oppsummer mitt eget mobilabonnement",
-    "Min mobiloversikt for siste kvartal", "Gi meg en mobiloversikt for de siste 3 månedene"
+    "Min mobiloversikt for siste kvartal", "Gi meg en mobiloversikt for de siste 3 månedene",
+    "Mobiloversikt", "Vis mobiloversikt", "Mobiloversikt, takk",
+    "Kan du oppsummere mobilbruken min?", "Kan jeg få en oppsummering av mobilen?",
+    "Oppsummer forbruket mitt for november", "Oppsummer forbruket for de siste tre månedene",
+    "Kan du oppsummere abonnementet mitt og fakturaen?", "Vis meg mobiloversikten min igjen",
+    "Lag en oversikt over mobilen min"
   ],
   "time": [
     "Avslutt abonnementet til jul", "Si opp abonnementet til påske",
@@ -20,9 +27,12 @@
     "Jeg vil si opp abonnementet til mandag", "Avslutt abonnementet til desember"
   ],
   "places": [
-    "Sjekk dekningen for Oslo", "Vis dekning for Trondheim",
-    "Sjekk dekningen til sommerhuset", "Sjekk dekningen for Åsgårdstrand",
-    "Sjekk mobildekning for Bergen sentrum", "Finn dekningen for hele Horten",
-    "Kan du sjekke dekningen for postnummer 3187?"
+    "Sjekk dekningen for Oslo", "Vis dekning for Trondheim", "Sjekk dekningen til sommerhuset",
+    "Sjekk dekningen for Åsgårdstrand", "Sjekk mobildekning for Bergen sentrum",
+    "Finn dekningen for hele Horten", "Kan du sjekke dekningen for postnummer 3187?"
+  ],
+  "unclear": [
+    "mobiloversikt kari", "Mobiloversikt i tabellform", "Oppsummer mobilen din",
+    "Lag en morsom mobiloversikt"
   ]
 }
