@@ -1,6 +1,6 @@
 # TelcoPilot AI
 
-![Et spørsmål om alle kunders fakturaer blir avvist i demoen](docs/skjermbilde.png)
+![Assistenten forklarer med OpenAI hvorfor 20 GB er nok, merket med at ingen endringer er gjort](docs/skjermbilde.png)
 
 ## Kort på norsk
 
@@ -11,6 +11,8 @@ hvor mye en slik assistent bør få lov til å gjøre.
 - Bytte av abonnement og opprettelse av sak krever at kunden bekrefter.
 - Et filter avviser spørsmål om andre personer, og avslaget havner i sikkerhetsloggen.
 - Et tydelig nei trekker tilbake et tilbud som venter.
+- Huk av **Bruk OpenAI til svar** for svar fra en språkmodell. Serveren kontrollerer beløp og
+  datamengder mot kjente tall. Modellen kan ikke endre noe.
 
 Prøv «Jeg trenger minst 30 GB og har maks 400 kr» i nettleserdemoen. Ingen pakke passer begge kravene.
 Spør så «Hva med 500 kr?». Assistenten husker databehovet og finner 50 GB til 499 kr.
@@ -18,7 +20,8 @@ Prisene beregnes fra den fiktive prislisten. Rådgiveren kan ikke bestille en pa
 
 Filteret som stopper spørsmål om andre bygger på nøkkelord og kan omgås. Det er ikke en
 sikkerhetsgrense. I backenden hentes kontoen fra en signert økt, så en melding kan ikke velge en
-annen konto. Den offentlige demoen kjører i nettleseren og er bare en simulering.
+annen konto. Den offentlige demoen er en simulering med én oppdiktet konto.
+Bare de valgfrie OpenAI-svarene går via en server, med høyst 30 forsøk i døgnet for alle til sammen.
 
 [Try the interactive demo](https://telcopilot-kh-demo.azurecrust1.chatgpt.site) · [Local model experiment](evaluation/README.md)
 
@@ -142,7 +145,18 @@ First live test on the public demo, 28 December 2026, by Khashayar with gpt-6-lu
 Four of ten fell back, and the demo did not say why. The filter then rejected every digit,
 including a correct “20 GB”. The current version accepts known amounts, reports the reason and
 has a clearer prompt. A country name alone no longer triggers roaming advice.
-This version has not been scored live yet. Ten questions do not measure accuracy.
+
+The four questions that fell back were asked again on the updated public demo the same night:
+
+| Question | Answered by | Assessment |
+| --- | --- | --- |
+| Er 20 GB nok for meg? | OpenAI | Correct |
+| Funker mobilen min i USA? | OpenAI | Correct policy, and says it does not know if the phone itself works there |
+| Jeg syns jeg blar opp altfor mye, hva bør jeg gjøre? | OpenAI | Correct, recommends 20 GB and the right saving |
+| Hva er hovedstaden i Frankrike? | Local | OpenAI declined as intended, and the local reply asks what the customer needs |
+
+These questions were used to fix the demo, so the second round shows that the fixes work.
+It does not measure accuracy on new questions.
 
 To build, first follow the MiniLM instructions above to populate `web/dist`. Run
 `node server/build.mjs worker-dist /path/to/site/.openai/hosting.json` with Node 24.
