@@ -2,7 +2,8 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "tsc --noEmit && vite build"
+        "build": "tsc --noEmit && vite build",
+        "test": "node --test demo.test.mjs ../server/answer.test.mjs"
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.3.5",
