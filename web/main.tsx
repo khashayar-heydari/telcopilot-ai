@@ -4,6 +4,7 @@ import {ListChecks, ArrowUpRight, ChartNoAxesCombined, FileText, BookOpen, Finge
 import {api,start,Account,Entry,Reply} from './api'
 import {Summary,Audit} from './Panels'
 import './style.css'
+import {available,clearQuestions} from './cloud'
 
 const icons=[ChartNoAxesCombined,FileText,BookOpen,Fingerprint,Headphones]
 const examples = [
@@ -18,6 +19,9 @@ function App(){
   const [account,setAccount]=useState<Account>()
   const [entries,setEntries]=useState<Entry[]>([])
   const [audit,setAudit]=useState(false)
+  const [online,setOnline]=useState(false)
+  const [enabled,setEnabled]=useState(false)
+  useEffect(()=>{if(import.meta.env.MODE==='demo')available().then(setEnabled)},[])
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const [input,setInput]=useState('')
@@ -41,7 +45,7 @@ function App(){
     setBusy(true);setError('');if(accept===undefined && !ticket && message===input)setInput('')
     setMessages(m=>[...m,{reply:message,mine:true}])
     try{
-      const answer=ticket?await api<Reply>('ticket',{confirmed:true}):accept===undefined?await api<Reply>('chat',{message}):
+      const answer=ticket?await api<Reply>('ticket',{confirmed:true}):accept===undefined?await api<Reply>('chat',online?{message,online:true}:{message}):
         await api<Reply>('decision',{proposal:account?.proposal,accept})
       setMessages(m=>[...m,answer])
     }catch(e){setError((e as Error).message)}
@@ -75,7 +79,7 @@ function App(){
                   </tr>)}</tbody>
                 </table>:m.reply}{i===0 && messages.length===1 && <div className="intro">{account.mode==='Lokal AI-demo'?'Spør om faktura og databruk, eller prøv «Jeg trenger minst 30 GB og har maks 400 kr».':'Jeg kan forklare fakturaen og se om du kan spare penger.'}</div>}{m.source && <small>{m.source} · {m.result}</small>}
               </div>)}
-              {busy && <p>{account.mode==='Lokal AI-demo'?'Tolker meldingen … Første gang lastes språkmodellen inn.':'Behandler …'}</p>}
+              {busy && <p>{online?'Henter svar …':account.mode==='Lokal AI-demo'?'Tolker meldingen … Første gang lastes språkmodellen inn.':'Behandler …'}</p>}
             </div>
             {messages.at(-1)?.packages && <button className="chip mt-3" disabled={busy}
               onClick={()=>send('Hva passer best for meg?')}>Hva passer best for meg?</button>}
@@ -98,11 +102,15 @@ function App(){
             <div className="examples flex gap-2 flex-wrap my-3">{account.mode==='Lokal AI-demo' && <button className="chip" disabled={busy} onClick={()=>send('Gi meg en mobiloversikt')}><ListChecks size={17}/>Min oversikt</button>}
               {examples.map(([label,q],i)=>
               <button className="chip" key={label} disabled={busy} onClick={()=>send(q)}>{React.createElement(icons[i],{size:17})}{label}</button>)}</div>
+            {enabled && <label className="cloud-option">
+              <input type="checkbox" checked={online} disabled={busy} onChange={e=>{clearQuestions();setOnline(e.target.checked)}}/>
+              Bruk OpenAI til svar
+            </label>}
             <form onSubmit={e=>{e.preventDefault();send(input)}}>
               <input aria-label="Melding" value={input} maxLength={600} onChange={e=>setInput(e.target.value)} placeholder="Skriv en melding …"/>
               <button aria-label="Send" disabled={busy||!input.trim()}><ArrowUp size={20}/></button>
             </form>
-            <small>Bruk kun oppdiktede opplysninger. {account.mode==='OpenAI'?'Meldinger sendes til OpenAI.':account.mode==='Lokal AI-demo'?'MiniLM og en eventuell innebygd språkmodell tolker spørsmål lokalt. Første melding laster ca. 41 MB. Meldinger blir i nettleseren.':'Lokale regler er aktive.'}</small>
+            <small>Bruk kun oppdiktede opplysninger. {online?'Spørsmålet, inntil to tidligere spørsmål i denne modusen og demopakken kan sendes til OpenAI. Svar kan inneholde feil.':account.mode==='OpenAI'?'Meldinger sendes til OpenAI.':account.mode==='Lokal AI-demo'?'MiniLM og en eventuell innebygd språkmodell tolker spørsmål lokalt. Første melding laster ca. 41 MB. Meldinger blir i nettleseren.':'Lokale regler er aktive.'}</small>
           </section>}
         </div>
         <Summary account={account}/>

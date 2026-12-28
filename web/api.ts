@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
+import {generate,clearQuestions} from './cloud'
 import {overviewTopics,planOverview,composeOverview} from './overview'
-import {simulate,restricted} from "./demo"
+import {simulate,restricted,recordGeneration} from "./demo"
 const demo = import.meta.env.MODE === "demo"
 export type Account = {
   plan:number, price:number, usage:number[], mode:string,
@@ -21,12 +22,25 @@ export async function start(){
 export async function api<T>(path:string, body?:object):Promise<T>{
   if(demo){
     if(path==='chat' && body && 'message' in body){
+      const online='online' in body && body.online===true
       if(restricted(String(body.message))){
+        clearQuestions()
         return {...simulate(path,body,'deny') as Reply,source:'Tilgangskontroll'} as T
       }
       const {classify}=await import('./localModel')
       const intent=await classify(String(body.message))
       const answer=simulate(path,body,intent) as Reply
+      if(online && !answer.packages && !answer.sections && !answer.choices &&
+          !answer.confirmTicket && ['Tillatt','Uavklart'].includes(answer.result??'') &&
+          !/bytt|avbryt|angre|si opp|oppsig|avslutt|sperr|bekreft|opprett|ikke ha|vil ikke|passord|puk|pin.?kod|betalings|mistet/i.test(String(body.message))){
+        const account=simulate('account') as Account
+        const generated=await generate(String(body.message),account.plan)
+        recordGeneration(!!generated)
+        if(generated)return generated as T
+        clearQuestions()
+        return {...answer,source:'Lokalt svar · OpenAI utilgjengelig eller svar avvist'} as T
+      }
+      if(online)clearQuestions()
       const unresolved=answer.result==='Uavklart' && answer.reply.startsWith('Hva vil du vite mer')
       const accountQuestion=unresolved && /mobil|abonn|pris|kroner|bruk|faktura|betale|pakke|data|kost|penger|økonomi/i.test(String(body.message))
       if(answer.sections||accountQuestion){
@@ -48,6 +62,7 @@ export async function api<T>(path:string, body?:object):Promise<T>{
       }
       return {...answer,source:intent===null?'Reservemodus':intent==='unknown'?'MiniLM · usikker':'MiniLM'} as T
     }
+    if(path==="decision"||path==="ticket")clearQuestions()
     return simulate(path,body) as T
   }
   const token = path==='audit'?tokens.reviewer:tokens.customer

@@ -97,6 +97,35 @@ Compose uses fictional credentials and a persistent volume. For PostgreSQL tests
 4. Try “Hva gjelder for roaming i EU?” and check the cited policy ID.
    **Opprett sak** followed by **Bekreft sak** creates a local callback ticket only. Reloading starts a new account.
 
+## Optional generative answers for the browser demo
+
+The Worker in [server/index.mjs](server/index.mjs) adds an opt-in **Bruk OpenAI til svar**
+checkbox when the server has both a secret and a quota database. The static build stays local.
+This is separate from the FastAPI tool router. Only use fictional questions.
+
+- On eligible questions, the browser sends the current question, up to two earlier questions
+  from this mode, and the simulated plan size. Toggling the option clears that context.
+- The server builds fictional facts and requests a Norwegian answer from gpt-4.1-mini
+  with structured output and storage disabled. There are no tools on this request.
+  The server replaces placeholders with known facts and rejects raw digits and unknown keys.
+  This reduces numerical mistakes. It cannot ensure that a model chose the right fact or
+  phrased a policy correctly. The text filter can also miss personal information.
+- Switching plans and creating cases still use the existing confirmation paths. On an API
+  failure, invalid response or exhausted quota, the local result remains available.
+- An atomic D1 counter allows **30 attempts total per UTC day** across all visitors.
+  Failures count. This limits requests, not currency spend. A visitor could exhaust the quota.
+  The public route has no real customer records or account credentials.
+
+To build, first follow the MiniLM instructions above to populate `web/dist`. Run
+`node server/build.mjs worker-dist /path/to/site/.openai/hosting.json` with Node 24.
+The output contains the static client, Worker entry point, hosting manifest and D1 migration.
+Bind static assets as `ASSETS` and D1 as `DB`. Apply the migration in `drizzle/` before traffic.
+Configure `OPENAI_API_KEY` only as a server secret. Never put it in a Vite variable.
+`GET /api/answer` exposes only the enabled flag. Keep the feature off without explicit billing approval.
+
+Run `node --test server/answer.test.mjs web/demo.test.mjs` to exercise the local logic,
+a real SQLite quota counter and simulated provider responses. No paid call is made by tests.
+
 ## Optional OpenAI routing in FastAPI
 
 Without a key the router uses Norwegian keywords. To exercise OpenAI, set OPENAI_API_KEY

@@ -20,6 +20,10 @@ function event(action:string,result:string,reason:string,reply:string):Reply{
   return {reply,result,source:'Simulering'}
 }
 
+export function recordGeneration(ok:boolean){
+  event('generate',ok?'Tillatt':'Reservemodus',ok?'OpenAI · kun lesing':'Lokalt svar brukt','')
+}
+
 const product=new RegExp('(?:^| )('+catalogueRules.product+')(?= |$)','g')
 const bestFit=new RegExp(catalogueRules.bestFit)
 const catalogueRequest=new RegExp(catalogueRules.request)
