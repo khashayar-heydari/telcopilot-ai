@@ -54,7 +54,9 @@ test('Provider errors and invalid replies fall back without leaking error text',
   const env=setup()
   for(const send of [mock('Du betaler 9 kr'),mock('Du har {{fake}}'),mock('Byttet er gjennomført'),
     mock('Åpne https://example.org'),async()=>{throw Error(env.OPENAI_API_KEY)},async()=>Response.json({})]){
-    assert.deepEqual(await (await handle(post(),env,send)).json(),{fallback:true})
+    const reply=await (await handle(post(),env,send)).json()
+    assert.equal(reply.fallback,true)
+    assert.doesNotMatch(JSON.stringify(reply),/fake-secret|kr|example/)
   }
 })
 test('The 31st request is rejected even across sessions',async()=>{
@@ -74,7 +76,7 @@ for(const phrase of ['Abonnementet ditt er nå byttet','Jeg har bestilt','ni kro
   test('Reject unsupported generated text: '+phrase,async()=>{
     const r=await handle(post(),setup(),mock(phrase))
     assert.equal(r.status,422)
-    assert.deepEqual(await r.json(),{fallback:true})
+    assert.deepEqual(await r.json(),{fallback:true,reason:'filter'})
   })
 }
 
@@ -109,6 +111,8 @@ for(const [text,expected] of [
   ['Du kan bytte til {{best}} og spare {{monthly}} i måneden. Ingenting er endret ennå.','Du kan bytte til 20 GB til 349 kr/mnd og spare 350 kr i måneden. Ingenting er endret ennå.'],
   ['Abonnementet ditt er ikke byttet.','Abonnementet ditt er ikke byttet.'],
   ['Regningen var høyere fordi du hadde {{extra}}.','Regningen var høyere fordi du hadde 129 kr for en utlandspakke.'],
+  ['Ja, 20 GB holder fint. Du brukte maks 16 GB.','Ja, 20 GB holder fint. Du brukte maks 16 GB.'],
+  ['Du har 100 GB til 699 kr/mnd.','Du har 100 GB til 699 kr/mnd.'],
   ['Ubrukt data blir ikke overført til neste måned.','Ubrukt data blir ikke overført til neste måned.']
 ]){
   test('Free wording is accepted: '+text,async()=>{
@@ -130,4 +134,15 @@ test('History cannot inject privileged fields or unbounded strings',async()=>{
     const r=await handle(post(['Og prisen?'],100,{previous:invalid}),setup(),mock('Du har {{current}}.'))
     assert.equal(r.status,400)
   }
+})
+
+test('Digits must match a known fact, including its unit',async()=>{
+  for(const text of ['Du har 30 GB.','Du betaler 20 kr.','Du sparer 1699 kr.','Du brukte 1 100 GB.','Du har 20 GB til 9 kr.','20 % rabatt','Ring 20'])
+    assert.equal((await handle(post(),setup(),mock(text))).status,422,text)
+  // Savings from 100 GB are not a fact once the customer has 20 GB.
+  assert.equal((await handle(post(['Hva sparer jeg?'],20),setup(),mock('Du sparer 350 kr.'))).status,422)
+})
+test('The reason separates a model refusal from the filter',async()=>{
+  const refuse=async()=>Response.json({choices:[{finish_reason:'stop',message:{content:'{"answer":"","fallback":true}'}}]})
+  assert.deepEqual(await (await handle(post(),setup(),refuse)).json(),{fallback:true,reason:'model'})
 })

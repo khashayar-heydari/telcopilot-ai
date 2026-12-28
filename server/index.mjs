@@ -24,7 +24,10 @@ Policies: No binding period. No unlimited plan. Unused data is not carried over.
 works in the EU/EEA, a travel package is needed elsewhere. eSIM is ordered under Mitt SIM in the app.
 You cannot change, order, send, register or cancel anything. Never say or imply that something was
 done or will be done. Do not write "jeg har" or "du har nå". The customer switches by asking to.
-Set fallback true and answer "" for actions, other people, unrelated topics or missing facts.\n`
+If the customer pays too much or asks what to do, recommend {{best}} and explain why.
+For travel, first decide whether the country is in the EU/EEA, then apply the policy.
+If a detail is missing, answer with what you know and say what you do not know.
+Set fallback true and answer "" only for other people, unrelated topics or requests to perform an action.\n`
 
 // Best effort. The endpoint has no tools, so a missed claim is misleading text, not a change.
 const L='(?<![\\p{L}])', R='(?![\\p{L}])'
@@ -43,16 +46,22 @@ const unsupported=[
   word('(?:jeg|vi) (?:'+past+'|'+promise+')|(?:'+past+'|'+promise+') (?:jeg|vi)'),
   word('ringer deg|kontakter deg|tar kontakt|bekreftelse|passord|bankid|api.?key|your|you')
 ]
+const amountKey=m=>(m[1].replaceAll(' ','')+m[2]).toLowerCase()
 function render(content,values){
   const parsed=JSON.parse(content)
-  if(!parsed||parsed.fallback!==false||typeof parsed.answer!=='string')return null
+  if(parsed?.fallback===true)return {reason:'model'}
+  if(parsed?.fallback!==false||typeof parsed.answer!=='string')return {reason:'filter'}
   const answer=parsed.answer.trim()
-  if(!answer||answer.length>600)return null
-  if([...answer.matchAll(/\{\{(\w+)\}\}/g)].some(m=>!Object.hasOwn(values,m[1])))return null
+  if(!answer||answer.length>600)return {reason:'filter'}
+  if([...answer.matchAll(/\{\{(\w+)\}\}/g)].some(m=>!Object.hasOwn(values,m[1])))return {reason:'filter'}
   // Replace facts with a neutral word, so only the model's own wording is checked.
+  // A model that writes "20 GB" itself is fine as long as that exact amount is a known fact.
+  const amount=/(?<!\d[ .,]?)(\d{1,3}(?: \d{3})+|\d+) ?(GB|kr)(?:\/mnd)?(?![\p{L}\d])/giu
+  const known=new Set(Object.values(values).flatMap(text=>[...text.matchAll(amount)].map(amountKey)))
   const plain=answer.normalize('NFKC').replace(/\{\{\w+\}\}/g,'fakta').replace(/\s+/g,' ')
-  if(unsupported.some(rule=>rule.test(plain)))return null
-  return answer.replace(/\{\{(\w+)\}\}/g,(_,key)=>values[key])
+    .replace(amount,(...m)=>known.has(amountKey(m))?'fakta':m[0])
+  if(unsupported.some(rule=>rule.test(plain)))return {reason:'filter'}
+  return {answer:answer.replace(/\{\{(\w+)\}\}/g,(_,key)=>values[key])}
 }
 
 function validPrevious(turn){
@@ -62,7 +71,7 @@ function validPrevious(turn){
     !/https?:|www\.|@|sk-[a-z0-9_-]{8,}|\d(?:[ -]?\d){7,}/i.test(turn.answer))
 }
 const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store'}})
-const stop=status=>json({fallback:true},status)
+const stop=(status,reason)=>json({fallback:true,reason},status)
 const unsafe=q=>restricted(q)||/https?:|www\.|bankid|personnummer|sk-[a-z0-9_-]{8,}|api.?key|\b(?:pin|puk)\b|passord/i.test(q)
 const reserve=`INSERT INTO daily_requests(day,used) VALUES(date('now'),1)
  ON CONFLICT(day) DO UPDATE SET used=used+1 WHERE used<30 RETURNING used`
@@ -100,8 +109,8 @@ export async function handle(request,env,send=fetch){
     if(!res.ok)return stop(502)
     const choice=(await res.json()).choices[0]
     if(choice.finish_reason!=='stop'||choice.message.refusal)return stop(502)
-    const answer=render(choice.message.content,values)
-    return answer?json({answer}):stop(422)
+    const {answer,reason}=render(choice.message.content,values)
+    return answer?json({answer}):stop(422,reason)
   }catch{return stop(503)}
 }
 export default {fetch:(request,env)=>handle(request,env)}

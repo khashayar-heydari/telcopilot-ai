@@ -48,9 +48,9 @@ async function request<T>(path:string, body?:object):Promise<T>{
           !/bytt|avbryt|angre|si opp|oppsig|avslutt|sperr|bekreft|opprett|ikke ha|vil ikke|passord|puk|pin.?kod|betalings|mistet/i.test(String(body.message))){
         const account=simulate('account') as Account
         const generated=await generate(String(body.message),account.plan)
-        recordGeneration(!!generated)
-        if(generated)return generated as T
-        return {...answer,source:'Lokalt svar · OpenAI utilgjengelig eller svar avvist'} as T
+        recordGeneration(typeof generated!=='string')
+        if(typeof generated!=='string')return generated as T
+        return {...answer,source:'Lokalt svar · '+generated} as T
       }
       const unresolved=answer.result==='Uavklart' && answer.reply.startsWith('Hva vil du vite mer')
       const accountQuestion=unresolved && /mobil|abonn|pris|kroner|bruk|faktura|betale|pakke|data|kost|penger|økonomi/i.test(String(body.message))

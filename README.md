@@ -106,9 +106,11 @@ This is separate from the FastAPI tool router. Only use fictional questions.
 - With online replies selected, eligible messages include the previous question and
   displayed answer from that mode, even when calculated locally. Toggling modes, access
   denials and account decisions clear that context. Both turns are untrusted user data.
-- gpt-6-luna writes a short Norwegian answer in its own words. Quantities and prices must be
-  placeholders, which the server replaces with known facts. Digits, amounts in words, unknown
-  placeholders and common claims of completed actions trigger the local answer instead.
+- gpt-6-luna writes a short Norwegian answer in its own words. Quantities and prices should be
+  placeholders, which the server replaces with known facts. An amount written directly is
+  accepted only if it equals a known fact. Other digits, amounts in words, unknown placeholders
+  and common claims of completed actions trigger the local answer instead. The label under a
+  local answer says whether the model declined, the filter stopped it, or the API failed.
 - This filter is best effort. The model can pick the wrong fact, phrase a policy badly or
   claim that something was done in words the filter misses. It has no tools, so such a claim
   is misleading text and not a change. Every reply is labelled **ingen endringer er gjort**.
@@ -121,6 +123,24 @@ This is separate from the FastAPI tool router. Only use fictional questions.
 - An atomic D1 counter allows **30 attempts total per UTC day** across all visitors.
   Failures count. This limits requests, not currency spend. A visitor could exhaust the quota.
   The public route has no real customer records or account credentials.
+
+First live test on the public demo, 28 December 2026, by Khashayar with gpt-6-luna:
+
+| Question | Answered by | Assessment |
+| --- | --- | --- |
+| Hvilket abonnement har jeg? | OpenAI | Correct |
+| Er 20 GB nok for meg? | Local | Correct |
+| Hvorfor det? | OpenAI | Correct, used the previous turn |
+| Hvorfor var fakturaen for november så høy? | OpenAI | Correct |
+| Hvor mye data bruker jeg vanligvis? | OpenAI | Correct |
+| Kan jeg bruke mobilen i Spania? | OpenAI | Correct |
+| Funker mobilen min i USA? | Local | Correct |
+| Hva skjer med data jeg ikke bruker opp? | OpenAI | Correct |
+| Jeg syns jeg blar opp altfor mye, hva bør jeg gjøre? | Local | Unhelpful |
+
+Three of nine fell back, and the demo did not say why. The filter then rejected every digit,
+including a correct “20 GB”. The current version accepts known amounts, reports the reason and
+has a clearer prompt. It has not been scored live yet. Nine questions do not measure accuracy.
 
 To build, first follow the MiniLM instructions above to populate `web/dist`. Run
 `node server/build.mjs worker-dist /path/to/site/.openai/hosting.json` with Node 24.

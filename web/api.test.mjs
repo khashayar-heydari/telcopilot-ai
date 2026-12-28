@@ -64,3 +64,14 @@ test('A generated answer says that nothing was changed',async t=>{
   const r=await api('chat',{message:'Hva betaler jeg?',online:true})
   assert.equal(r.source+' · '+r.result,'OpenAI-svar · ingen endringer er gjort')
 })
+
+for(const [status,reason,label] of [
+  [422,'model','OpenAI svarte ikke på dette'],[422,'filter','OpenAI-svaret ble stoppet av filteret'],
+  [429,undefined,'dagens OpenAI-grense er nådd'],[503,undefined,'OpenAI er utilgjengelig']
+])test('A local answer explains itself: '+label,async t=>{
+  const api=await loadApi()
+  t.mock.method(globalThis,'fetch',async()=>Response.json({fallback:true,reason},{status}))
+  const r=await api('chat',{message:'Hva betaler jeg?',online:true})
+  assert.equal(r.source,'Lokalt svar · '+label)
+  assert.match(r.reply,/699 kr/)
+})
